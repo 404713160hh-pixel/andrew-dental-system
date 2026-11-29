@@ -4,6 +4,12 @@
 
 [打开官网](https://andrewdental.top/) · [查看设计文档 PDF](docs/design/1602240215.pdf)
 
+## 微信小程序
+
+用微信扫一扫，打开安德鲁牙科小程序查看门诊和预约。
+
+<img src="admin-web/src/assets/andrew-mini-program-code.jpeg" alt="安德鲁牙科微信小程序码" width="240">
+
 ## 目录
 
 | 文件夹 | 里面是什么 |
