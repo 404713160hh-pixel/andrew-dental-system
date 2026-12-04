@@ -1,8 +1,8 @@
 {
-  "revisedAt": "2026-11-23",
-  "revision": "接诊、耗材、线下结算与季度激励交付设计",
+  "revisedAt": "2026-12-04",
+  "revision": "接诊、耗材、线下结算与季度激励交付设计及学号校正",
   "file": "1602240215.pdf",
-  "sha256": "c1e2ba9bb162e766866830bb92b689bf0513017d1ed168bf3fddd9c619f236d7",
+  "sha256": "f40ca0356b02b883a0b2dcf00c823edbdbde9944622f4a2fd6ce3c581d975335",
   "pages": 309,
   "figures": 109,
   "numberedTables": 279,
@@ -26,7 +26,8 @@
       299,
       300,
       304
-    ]
+    ],
+    "studentIdCheckedPages": 309
   },
   "source": "source-current/main.tex",
   "implementationCommit": "040ee091c9753fc736323ff77b09c391f792eb5a"
