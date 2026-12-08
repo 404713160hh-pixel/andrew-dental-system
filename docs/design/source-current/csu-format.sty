@@ -1,0 +1,244 @@
+%% csu-format.sty — 中南大学本科毕业论文（设计）LaTeX 格式包
+%% 依据：
+%%   1) 《中南大学本科毕业论文（设计）管理办法》（中大教字〔2025〕39 号，2025-09-01 施行）
+%%   2) 附件1《中南大学本科毕业论文（设计）工作有关规范》
+%%   3) 附件6《中南大学毕业设计(论文)模版》（本科生院 2025-12 版，含模板内批注原文）
+%% 编译：xelatex（必须，需中文字体 + xeCJK）
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{csu-format}[2026/12/04 CSU Appendix 6 course paper format]
+\RequirePackage{ifthen}
+\makeatletter
+
+%%==================== 1. 版面：A4，上2.5 下2.5 左3.0 右2.0 ====================
+\RequirePackage{geometry}
+\geometry{
+  a4paper,
+  top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm,
+  headheight=1.0cm, headsep=0.35cm, footskip=18.3bp
+}
+% A4 正文版芯约为 24.7 cm × 16 cm。
+
+%%==================== 2. 字体：宋体 / 黑体 / 楷体GB2312 ====================
+\RequirePackage{xeCJK}
+\xeCJKsetup{CJKecglue={\hskip .15em plus .08em minus .08em}}
+\newif\ifcsu@mac \csu@macfalse
+\IfFontExistsTF{STSongti-SC-Regular}{\csu@mactrue}{}
+
+\ifcsu@mac
+  % macOS 原生字体：PDF 内可搜索、可复制
+  \setmainfont{Times New Roman}
+  \setCJKmainfont{STSongti-SC-Regular}[AutoFakeBold=2.5]
+  \IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.84]}{}
+  \setCJKmonofont{STSongti-SC-Regular}
+  \setsansfont{Helvetica Neue}
+  \setCJKsansfont{STHeitiSC-Medium}[AutoFakeBold=2]
+\else
+  \IfFontExistsTF{SimSun}{%
+    \setmainfont{Times New Roman}
+    \setCJKmainfont{SimSun}[BoldFont=SimHei]
+    \setCJKmonofont{SimSun}
+    \setsansfont{Arial}
+    \setCJKsansfont{SimHei}%
+  }{%
+    \setmainfont{texgyretermes}
+    \setCJKmainfont{Noto Serif CJK SC}
+    \setCJKmonofont{Noto Serif CJK SC}
+    \setsansfont{texgyreheros}
+    \setCJKsansfont{Noto Sans CJK SC}%
+  }
+\fi
+
+% 楷体 GB2312：macOS 用 STKaiti；Windows 用 KaiTi / SimKai；都没有则用 FandolKai（TeX Live 自带）
+\ifcsu@mac
+  \IfFontExistsTF{STKaiti}{\setCJKfamilyfont{csukai}{STKaiti}}%
+    {\setCJKfamilyfont{csukai}{FandolKai-Regular}[AutoFakeBold=2]}
+\else
+  \IfFontExistsTF{KaiTi}{\setCJKfamilyfont{csukai}{KaiTi}}{%
+    \IfFontExistsTF{SimKai}{\setCJKfamilyfont{csukai}{SimKai}}%
+      {\setCJKfamilyfont{csukai}{FandolKai-Regular}[AutoFakeBold=2]}}
+\fi
+\ifcsu@mac
+  \setCJKfamilyfont{csusong}{STSongti-SC-Regular}[AutoFakeBold=2.5]
+\else
+  \IfFontExistsTF{SimSun}{%
+    \setCJKfamilyfont{csusong}{SimSun}[BoldFont=SimHei]}{%
+    \setCJKfamilyfont{csusong}{Noto Serif CJK SC}}
+\fi
+% 黑体单独指定中西文，封面英文、阿拉伯数字和汉字使用同一字族。
+\ifcsu@mac
+  \def\csu@heifont{STHeitiSC-Medium}
+\else
+  \IfFontExistsTF{SimHei}{\def\csu@heifont{SimHei}}{%
+    \IfFontExistsTF{Noto Sans CJK SC}{\def\csu@heifont{Noto Sans CJK SC}}{%
+      \def\csu@heifont{FandolHei-Regular}}}
+\fi
+\newfontfamily\csu@heilatin{\csu@heifont}
+\setCJKfamilyfont{csuhei}{\csu@heifont}[AutoFakeBold=2]
+\newcommand{\csucoverhei}{\csu@heilatin\CJKfamily{csuhei}}
+
+\providecommand{\songti}{}\renewcommand{\songti}{\CJKfamily{csusong}}
+\providecommand{\heiti}{}\renewcommand{\heiti}{\CJKfamily{csuhei}}
+\providecommand{\kaishu}{}\renewcommand{\kaishu}{\CJKfamily{csukai}}
+
+%%==================== 3. 行距与段落：1.5 倍行距，首行缩进两字 ====================
+% 按同版 Word 宋体小四在 macOS 上的实际 1.5 倍基线间隔约 31.95 bp 校准。
+\linespread{2.217}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\RequirePackage{indentfirst}
+
+%%==================== 4. 标题层级（三号黑体 / 小四黑体 / 小四楷体） ====================
+\RequirePackage{etoolbox}
+\ctexset{
+  chapter = {
+    name        = {第,章},
+    number      = \arabic{chapter},
+    format      = \centering\heiti\zihao{3},
+    aftername   = \hspace{1em},
+    beforeskip  = -24bp,
+    afterskip   = 14bp,
+    pagestyle   = csu@body,
+  },
+  section = {
+    format      = \normalfont\heiti\zihao{-4},
+    aftername   = \hspace{1em},
+    indent      = 2\ccwd,
+    beforeskip  = 0bp,
+    afterskip   = 0bp,
+  },
+  subsection = {
+    format      = \normalfont\kaishu\zihao{-4},
+    aftername   = \hspace{1em},
+    indent      = 2\ccwd,
+    beforeskip  = 0bp,
+    afterskip   = 0bp,
+  },
+  subsubsection = {
+    format      = \normalfont\kaishu\zihao{-4},
+    aftername   = \hspace{1em},
+    indent      = 2\ccwd,
+    beforeskip  = 0.3\baselineskip,
+    afterskip   = 0.1\baselineskip,
+  },
+  contentsname = {目录},
+  listfigurename = {图\hspace{1em}录},
+  listtablename  = {表\hspace{1em}录},
+  bibname = {参考文献},
+  figurename = {图},
+  tablename  = {表},
+}
+
+%%==================== 5. 页眉页脚 ====================
+\RequirePackage{fancyhdr}
+\newcommand{\csu@thesistitle}{}
+\newcommand{\thesistitle}[1]{\renewcommand{\csu@thesistitle}{#1}}
+\thesistitle{论文题目}
+
+\fancypagestyle{csu@body}{%
+  \fancyhf{}%
+  \fancyhead[L]{\IfFileExists{media/csu_logo_full.png}%
+    {\includegraphics[width=86bp]{media/csu_logo_full.png}}{\heiti\zihao{-5}中南大学}}%
+  \fancyhead[R]{\heiti\zihao{-5}\csu@thesistitle}%  页眉：校徽靠左、题目靠右，黑体小五
+  \fancyfoot[C]{\zihao{5}第~\thepage~页\quad 共~\pageref*{csu:last-body-page}~页}%
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\headrule}{\vskip-1.5bp\hrule width\headwidth height\headrulewidth\vskip\dimexpr1.5bp-\headrulewidth\relax}%%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{csu@front}{%
+  \fancyhf{}%
+  \fancyhead[L]{\IfFileExists{media/csu_logo_full.png}%
+    {\includegraphics[width=86bp]{media/csu_logo_full.png}}{\heiti\zihao{-5}中南大学}}%
+  \fancyhead[R]{\heiti\zihao{-5}\csu@thesistitle}%
+  \fancyfoot[C]{\raisebox{9.7bp}[0pt][0pt]{\zihao{5}\thepage}}%  前置部分：罗马数字连续页码
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\headrule}{\vskip-1.5bp\hrule width\headwidth height\headrulewidth\vskip\dimexpr1.5bp-\headrulewidth\relax}%%
+}
+\pagestyle{csu@body}
+
+%%==================== 6. 图表：五号黑体题注，三线表 ====================
+\RequirePackage{graphicx}
+\RequirePackage{longtable,booktabs,array,tabularx,calc}
+\RequirePackage{caption}
+\DeclareCaptionFont{csuhei}{\heiti\zihao{5}}
+\captionsetup{
+  font=csuhei,
+  labelsep=quad,          % 图序与图题之间空一个汉字
+  justification=centering,
+  skip=6pt,
+  singlelinecheck=false
+}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}  % 图2-1
+\renewcommand{\thetable}{\thechapter-\arabic{table}}    % 表2-1
+\renewcommand{\theequation}{\thechapter-\arabic{equation}} % 公式(2-1)
+% 表格内中文用五号宋体、英文用五号 Times New Roman
+\AtBeginEnvironment{table}{%
+  \linespread{1.96}\selectfont
+  \setlength{\aboverulesep}{0.5bp}%
+  \setlength{\belowrulesep}{0.8bp}}
+\setlength{\intextsep}{1.5bp}
+\setlength{\textfloatsep}{12bp}
+\captionsetup[table]{skip=1.5bp}
+\AtBeginEnvironment{tabular}{\zihao{5}}
+\AtBeginEnvironment{tabularx}{\zihao{5}}
+\AtBeginEnvironment{longtable}{\zihao{5}}
+
+%%==================== 7. 目录（三号黑体标题，条目小四） ====================
+\RequirePackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hfill\heiti\zihao{3}}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\heiti\zihao{3}}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\heiti\zihao{3}}
+\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\CTEXthechapter}{第\arabic{chapter}章}%  目录中显示“第1章”，无多余空隙
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}%  章条目也用点线
+\renewcommand{\cftchapfont}{\songti\zihao{-4}}
+\renewcommand{\cftchappagefont}{\songti\zihao{-4}}
+\renewcommand{\cftsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsecpagefont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecpagefont}{\songti\zihao{-4}}
+\renewcommand{\cftdotsep}{0.8}
+\setlength{\cftsecindent}{2\ccwd}
+\setlength{\cftsubsecindent}{4\ccwd}
+\setlength{\cftbeforetoctitleskip}{-13.7bp}
+\setlength{\cftaftertoctitleskip}{10.5bp}
+\setlength{\cftbeforechapskip}{0pt}
+\setlength{\cftchapnumwidth}{52bp}
+\setlength{\cftsecnumwidth}{32bp}
+\setlength{\cftsubsecnumwidth}{32bp}
+\setlength{\cftbeforesecskip}{0pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}   % book 默认只编到二级，本科论文需要三级编号
+
+%%==================== 8. 参考文献：五号楷体，序号顶格，悬挂缩进 ====================
+\renewenvironment{thebibliography}[1]{%
+  \chapter*{参考文献}%
+  \thispagestyle{csu@body}%
+  \addcontentsline{toc}{chapter}{参考文献}%
+  \zihao{5}\kaishu
+  \list{\@biblabel{\@arabic\c@enumiv}}%
+       {\setlength{\leftmargin}{26bp}%
+        \setlength{\labelwidth}{\dimexpr\leftmargin-\labelsep\relax}%
+        \setlength{\itemindent}{0pt}%
+        \def\makelabel##1{##1\hfil}%  序号顶格，条目与续行同列
+        \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+        \usecounter{enumiv}%
+        \let\p@enumiv\@empty \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy \clubpenalty4000 \widowpenalty4000 \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@warning{空参考文献表}}%
+   \endlist}
+\renewcommand{\@biblabel}[1]{[#1]}  % [1] 顶格，序号后空一格
+
+% 正文引用：上标方括号，如 王阳[1]
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+%%==================== 9. 其他 ====================
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{enumitem}
+\setlist{nosep,leftmargin=2em}
+\RequirePackage{hyperref}
+\hypersetup{hidelinks,bookmarksnumbered=true}
+\RequirePackage[protrusion=false]{microtype}
+\makeatother
+\endinput

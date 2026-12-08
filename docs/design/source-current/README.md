@@ -1,7 +1,17 @@
 # 当前设计文档的可编辑 TeX 源
 
-本目录为《安德鲁牙科系统设计文档》的当前可编辑源；main.tex 为主文件，figures 和 media 包含编译所需图形与校标。使用 XeLaTeX 在本目录至少运行两轮，直到目录、图录及交叉引用稳定。需要中文字体、ctex、longtable 等宏包。PDF 的修订内容以主文件为准。
+本目录为《安德鲁牙科系统设计文档》的当前可编辑源，采用中南大学 2026 届附件 6 课程论文 LaTeX 版式（`csu-format.sty`）：
 
-正文直接维护在 `main.tex`，编译PDF只需运行XeLaTeX。预约及接待图源为 `service_flow_figures.py`，相应详细设计的编辑脚本为 `update_service_analysis.py`；季度及员工图源为 `compensation_figures.py`。图源使用ReportLab和Windows等线字体，图表采用黑白矢量格式。
+- `main.tex`：主文档源码（含封面、中文摘要、英文摘要、格式一目录、第 1–9 章正文与参考文献）。
+- `csu-format.sty`：中南大学附件 6 排版格式宏包（A4 上下 2.5cm/左 3.0cm/右 2.0cm、macOS 原生 TrueType `CIDFontType2` 宋体/黑体/楷体/Times New Roman/Menlo、页眉校标+题名、页脚“第 n 页　共 m 页”）。
+- `figures/` 与 `media/`：编译所需的 45 幅核验黑白矢量 PDF 图形与校标图片（另 15 幅与现行表结构及流程完全同步的图形由原生 TikZ 在 `main.tex` 中绘制）。
 
-`sync_compensation_schema.py`用于结构变更后的季度及员工字段同步，读取 `database/migrations/001_booking_core.sql` 至 `008_staff_compensation.sql`，输出字典及 `compensation-model.json`。`update_compensation_text.py`保留该同步工具使用的TeX排版函数；业务正文以当前 `main.tex` 为准。
+## 编译说明
+
+在本目录运行三轮 XeLaTeX，使目录、图号（`图 1-1`）、表号（`表 1-1`）、公式编号及末页总页数标签 `csu:last-body-page` 完全稳定：
+
+```bash
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+```
