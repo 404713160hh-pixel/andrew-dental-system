@@ -10,6 +10,7 @@ node_modules/
 *.sqlite-shm
 *.server.lock
 screenshots/
+!docs/screenshots/
 logs/
 test-results/
 playwright-report/
