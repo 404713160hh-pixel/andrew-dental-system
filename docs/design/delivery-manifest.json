@@ -1,9 +1,9 @@
 {
   "revisedAt": "2026-12-18",
-  "revision": "统一全篇 BP01-BP06 / UC-01-UC-17 / ER-1-ER-10 连续编号并清理 64 个废弃旧图，补齐第 8 章 5 幅线上系统实机运行截图、第 10 章《总结与展望》与 14 篇 GB/T 7714 参考文献，修复参考价目接口配置开关及版面排版瑕疵",
+  "revision": "统一全篇 BP01-BP06 / UC-01-UC-17 / ER-1-ER-10 连续编号并清理 64 个废弃旧图，补齐第 8 章 5 幅线上系统实机运行截图、第 10 章《总结与展望》与 14 篇 GB/T 7714 参考文献并修复版面排版瑕疵",
   "format": "csu-course-paper-pdf",
   "file": "1602240215.pdf",
-  "sha256": "b29d064d752743116c28b0fb5dafd2fa58b7674e345141c1efa3f82e2cb5e7c1",
+  "sha256": "90d87e9d8dfbb07c5366b54c0c56b4bcd5976bb9e33372c793d1b08b8ad209d1",
   "pages": 148,
   "coverPages": 1,
   "romanFrontPages": 7,

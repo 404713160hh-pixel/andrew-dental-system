@@ -2769,7 +2769,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \Cell{\texttt{POST}} & \Cell{{\ttfamily\small\seqsplit{/staff/patients}}} & \Cell{总部/店长/前台} & \Cell{为指定授权门诊新建患者档案、过敏明细、门店归属与隐私同意。}\\[1.5pt]
 \Cell{\texttt{POST}} & \Cell{{\ttfamily\small\seqsplit{/staff/patients/:id/invitations}}} & \Cell{总部/店长/前台} & \Cell{确认 \texttt{identityVerified=\allowbreak{}true} 后签发 10 分钟 24 位一次性关联邀请码。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/booking-policy}}} & \Cell{无} & \Cell{返回占位秒数、取消提前分钟数、转场缓冲、步长及 90 天查询窗口。}\\[1.5pt]
-\Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/treatment-references}}} & \Cell{无} & \Cell{非生产环境或显式开启 \texttt{ALLOW\_\allowbreak{}TREATMENT\_\allowbreak{}REFERENCES=\allowbreak{}true} 时返回参考价目区间列表；否则返回空数组，小程序端自动降级展示门诊开放服务基准目录。}\\[1.5pt]
+\Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/treatment-references}}} & \Cell{无} & \Cell{非生产环境返回参考价目区间列表（生产环境固定返回空数组）。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/clinics}}} & \Cell{可选} & \Cell{查询启用门诊目录；员工传 \texttt{includeInactive=\allowbreak{}true} 可按范围查停用店。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/services}}} & \Cell{可选} & \Cell{按门店过滤查询诊疗服务目录与基准单价。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/doctors}}} & \Cell{可选} & \Cell{按门店未来班次及服务筛选医生；非总部调用自动隐藏私人人事字段。}\\[1.5pt]
@@ -2889,7 +2889,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \end{figure}
 
 \subsection{患者微信小程序（原生 TypeScript，13 个页面）}
-患者端微信小程序（\texttt{miniprogram/\allowbreak{}src/\allowbreak{}app.\allowbreak{}json}）以“首页、门诊、预约、我的”四项底部导航为主骨架，串联全套 13 个页面：公开浏览页涵盖首页（\texttt{pages/\allowbreak{}home/\allowbreak{}index}）、门诊列表（\texttt{pages/\allowbreak{}clinics/\allowbreak{}index}）、医生团队（\texttt{pages/\allowbreak{}doctors/\allowbreak{}index}）、医生详情（\texttt{pages/\allowbreak{}doctor-\allowbreak{}detail/\allowbreak{}index}）、参考价目（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）与口腔科普（\texttt{pages/\allowbreak{}education/\allowbreak{}index}）；登录与账户页涵盖账号登录/注册/邀请码关联页（\texttt{pages/\allowbreak{}login/\allowbreak{}index}）、个人资料与过敏头像页（\texttt{pages/\allowbreak{}profile/\allowbreak{}index}）及隐私政策与撤回同意页（\texttt{pages/\allowbreak{}privacy/\allowbreak{}index}）；核心履约流涵盖选号页（\texttt{pages/\allowbreak{}booking/\allowbreak{}index}）、占位确认页（\texttt{pages/\allowbreak{}confirm/\allowbreak{}index}）、我的预约列表（\texttt{pages/\allowbreak{}appointments/\allowbreak{}index}）与预约详情/改期取消页（\texttt{pages/\allowbreak{}detail/\allowbreak{}index}）。其中参考价目页（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）在未启用未核验参考区间时自动降级加载门诊开放服务基准目录，避免生产环境下出现空白页面；登录页内置课程评审演示患者入口（自主注册仍强制校验 12 位以上密码）。图 \ref{booking_wireframe} 展示核心选号、确认与预约管理页面的交互结构，官网首页与仓库首页均附正式微信小程序太阳码供真机扫码核验。\par
+患者端微信小程序（\texttt{miniprogram/\allowbreak{}src/\allowbreak{}app.\allowbreak{}json}）以“首页、门诊、预约、我的”四项底部导航为主骨架，串联全套 13 个页面：公开浏览页涵盖首页（\texttt{pages/\allowbreak{}home/\allowbreak{}index}）、门诊列表（\texttt{pages/\allowbreak{}clinics/\allowbreak{}index}）、医生团队（\texttt{pages/\allowbreak{}doctors/\allowbreak{}index}）、医生详情（\texttt{pages/\allowbreak{}doctor-\allowbreak{}detail/\allowbreak{}index}）、参考价目（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）与口腔科普（\texttt{pages/\allowbreak{}education/\allowbreak{}index}）；登录与账户页涵盖账号登录/注册/邀请码关联页（\texttt{pages/\allowbreak{}login/\allowbreak{}index}）、个人资料与过敏头像页（\texttt{pages/\allowbreak{}profile/\allowbreak{}index}）及隐私政策与撤回同意页（\texttt{pages/\allowbreak{}privacy/\allowbreak{}index}）；核心履约流涵盖选号页（\texttt{pages/\allowbreak{}booking/\allowbreak{}index}）、占位确认页（\texttt{pages/\allowbreak{}confirm/\allowbreak{}index}）、我的预约列表（\texttt{pages/\allowbreak{}appointments/\allowbreak{}index}）与预约详情/改期取消页（\texttt{pages/\allowbreak{}detail/\allowbreak{}index}）。登录页内置课程评审演示患者入口（自主注册仍强制校验 12 位以上密码）；图 \ref{booking_wireframe} 展示核心选号、确认与预约管理页面的交互结构，官网首页与仓库首页均附正式微信小程序太阳码供真机扫码核验。\par
 \begin{figure}[htbp]\centering\includegraphics[width=0.94\textwidth]{figures/booking_wireframe.pdf}
 \caption{患者微信小程序选号、短时占位确认与我的预约交互草图}\label{booking_wireframe}\end{figure}
 
@@ -2986,7 +2986,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \item \textbf{三端一体化的真实工程落地}：建成并上线对外品牌官网与 14 条路由员工工作台（Vue 3 + TypeScript + Element Plus）、13 个页面患者微信小程序（原生 TypeScript + Vant Weapp）、86 个严格校验 REST 接口（Fastify + Zod）以及 11 份迁移脚本定义的 PostgreSQL 17 事务数据库（41 张物理表、330 个字段、17 个显式索引与 12 个触发器），实现需求规约、数据库结构与运行代码的一一对应。
 \item \textbf{数据库层兜底的跨店资源防冲突体系}：通过全连锁单一患者主档、三态逐项过敏延迟校验、版本化隐私与未成年人监护人同意、4 条 \texttt{btree\_\allowbreak{}gist} 排他约束、确定性资源加锁顺序、300 秒短时占位及客户端幂等回执，从存储层根除跨店排班转场冲突、多渠道并发双订与断网重提交问题。
 \item \textbf{可审计的诊后履约与季度激励核算闭环}：打通提前 2 小时签到改派、实际接诊医生确认治疗与千分位耗材、单次就诊唯一结算单、五类线下方式分次幂等收款、门店月度运营费用按收入/就诊数精确分摊、双维度 Maker-Checker 月度复核关账、含亏损跨店净贡献汇总与 10\% 季度激励最大余数法分配全链路，全过程整分运算零尾差。
-\item \textbf{合规与生产防呆机制完备}：落实门户隔离、首次临时密码强制改密、调岗停用即时吊销会话、最后有效总部账号保护、医生私人人事字段自动脱敏以及生产环境配置防呆校验，并针对项目参考价目增加受控环境开关与小程序端服务目录降级展示，保障线上评审与生产运行的双重稳健。
+\item \textbf{合规与生产防呆机制完备}：落实门户隔离、首次临时密码强制改密、调岗停用即时吊销会话、最后有效总部账号保护、医生私人人事字段自动脱敏以及生产环境配置防呆校验（生产环境自动禁用演示登录并屏蔽未核验参考价目），杜绝测试配置泄漏上线。
 \end{enumerate}
 
 \section{现行系统边界与工程反思}
@@ -2995,7 +2995,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \item \textbf{微信原生一键授权受限于课程非企业主体资质}：因高校课程项目无法完成医疗机构企业主体认证，现行版本显式禁用 \texttt{/auth/\allowbreak{}wechat}（返回 \texttt{501}）并以“账号密码注册 + 前台 10 分钟一次性随机邀请码绑定既有患者档案”替代，既保证患者主档连续性又兼顾信息安全。
 \item \textbf{诊后财务流水以正向不可变为主、单价偏差依赖人工复核}：现行结算模块实现了防重开单、幂等收款与防超收，但尚未引入未收款结算单作废重开或已收款红字冲正机制；医生确认治疗时允许在整分范围内调整单价，目前主要依赖接诊医生本人确认与前台开单前核对，后续可增加单价偏离目录基准价的阈值预警与店长授权复核。
 \item \textbf{诊疗临床深度聚焦预约与计费主链}：系统优先保证排班、预约、接诊、耗材、结账与绩效核算的事务正确性，尚未展开牙位图（Odontogram）电子病历、多阶段分期治疗计划、候补队列及影像附件归档等深临床子系统。
-\item \textbf{演示环境与真实机构运营的隔离切换}：课程在线预览站点内置合成演示数据与便捷角色提示（自主注册仍严格执行 12 位以上强密码策略），正式投入真实诊所运营前须清空合成种子、关闭演示登录与演示参考开关，并配置独立对象存储与定时异地容灾备份。
+\item \textbf{演示环境与真实机构运营的隔离切换}：课程在线预览站点内置合成演示数据与便捷角色提示（自主注册仍严格执行 12 位以上强密码策略），正式投入真实诊所运营前须清空合成种子、关闭演示登录开关，并配置独立对象存储与定时异地容灾备份。
 \end{enumerate}
 
 \section{后续演进规划}

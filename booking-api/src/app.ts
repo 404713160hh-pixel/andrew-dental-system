@@ -137,7 +137,7 @@ export async function createApp(config:Config,pool:pg.Pool,logging=false){
  });
  route('GET','/booking-policy','none',async()=>({...bookingPolicy(config),queryWindow:queryWindow()}));
  route('GET','/treatment-references','none',async()=>{
-  if(config.NODE_ENV==='production'&&config.ALLOW_TREATMENT_REFERENCES!=='true')return [];
+  if(config.NODE_ENV==='production')return [];
   // This public projection contains no patient/account data. A consultation fee
   // remains in services.price_cents; treatment ranges never price a booking.
   return (await pool.query<TreatmentReference>(`SELECT tr.id,tr.category,tr.name,tr.price_min_cents AS "priceMinCents",

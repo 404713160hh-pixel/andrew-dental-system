@@ -47,7 +47,7 @@
 
 <img src="admin-web/src/assets/andrew-mini-program-code.jpeg" alt="安德鲁牙科微信小程序码" width="220">
 
-> 说明：因高校课程项目不具备医疗机构企业主体资质，微信原生一键登录接口显式返回 `501 WECHAT_NOT_CONFIGURED`，患者端以“账号密码注册/登录 + 前台 10 分钟一次性邀请码绑定既有患者档案”形成完整身份核验闭环；参考价目页在未启用演示参考区间开关时自动降级展示门诊现行开放服务基准目录。
+> 说明：因高校课程项目不具备医疗机构企业主体资质，微信原生一键登录接口显式返回 `501 WECHAT_NOT_CONFIGURED`，患者端以“账号密码注册/登录 + 前台 10 分钟一次性邀请码绑定既有患者档案”形成完整身份核验闭环。
 
 ---
 
@@ -96,4 +96,4 @@ npm run check:booking
 npm run build:booking
 ```
 
-服务器部署从根目录 `compose.yaml` 与 `.env.compose.example` 开始；课程预览站若需展示 24 项演示参考价目，可在服务端环境文件中设置 `ALLOW_TREATMENT_REFERENCES=true`（默认 `false`，生产关闭时小程序自动降级展示门诊开放服务基准目录）。
+服务器部署从根目录 `compose.yaml` 与 `.env.compose.example` 开始。
