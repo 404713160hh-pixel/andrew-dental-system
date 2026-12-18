@@ -8,7 +8,7 @@ const integer = (defaultValue:number,min:number,max:number)=>z.coerce.number().i
 const settings=z.object({
  NODE_ENV:z.enum(['development','test','production']).default('development'),
  DATABASE_URL:z.string().min(1), BOOKING_PORT:integer(3310,1,65535), BOOKING_HOST:z.string().default('127.0.0.1'),
- ALLOW_DEMO_LOGIN:z.enum(['true','false']).default('false'), CORS_ORIGINS:z.string().default('http://127.0.0.1:5173,http://localhost:5173'),
+ ALLOW_DEMO_LOGIN:z.enum(['true','false']).default('false'), ALLOW_TREATMENT_REFERENCES:z.enum(['true','false']).default('false'), CORS_ORIGINS:z.string().default('http://127.0.0.1:5173,http://localhost:5173'),
  TRUSTED_PROXY_IPS:z.string().default('').refine(value=>!value.trim()||value.split(',').every(ip=>isIP(ip.trim())!==0),'TRUSTED_PROXY_IPS must contain only explicit IP addresses'),
   PRIVACY_CONTROLLER_NAME:z.string().trim().max(200).default(''), PRIVACY_CONTACT:z.string().trim().max(200).default(''), PRIVACY_RETENTION:z.string().trim().max(500).default(''),
   HOLD_SECONDS:integer(300,30,900), CANCELLATION_NOTICE_MINUTES:integer(120,0,10080),

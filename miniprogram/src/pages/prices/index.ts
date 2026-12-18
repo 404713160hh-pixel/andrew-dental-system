@@ -1,11 +1,12 @@
-import type { TreatmentReference } from '../../types';
+import type { Service, TreatmentReference } from '../../types';
 import { api, errorMessage, query } from '../../utils/api';
 import { referenceView } from '../../utils/catalog';
 
 Page({
   requestSequence: 0,
   data: {
-    loading: false, error: '', items: [] as ReturnType<typeof referenceView>[], filteredItems: [] as ReturnType<typeof referenceView>[],
+    loading: false, error: '', usingCatalogFallback: false,
+    items: [] as ReturnType<typeof referenceView>[], filteredItems: [] as ReturnType<typeof referenceView>[],
     categories: ['全部'], selectedCategory: '全部', keyword: '', expandedId: '', referenceYearLabel: '',
   },
   onLoad() { void this.load(); },
@@ -15,10 +16,38 @@ Page({
     const request = ++this.requestSequence;
     this.setData({ loading: true, error: '' });
     try {
-      const items = await api<TreatmentReference[]>('/treatment-references');
+      const references = await api<TreatmentReference[]>('/treatment-references');
       if (request !== this.requestSequence) return;
+      let items = references;
+      let usingCatalogFallback = false;
+      if (!items.length) {
+        const services = await api<Service[]>('/services');
+        if (request !== this.requestSequence) return;
+        if (services.length) {
+          usingCatalogFallback = true;
+          items = services.map(service => ({
+            id: service.id,
+            category: '门诊可预约服务',
+            name: service.name,
+            priceMinCents: service.priceCents,
+            priceMaxCents: service.priceCents,
+            unit: service.unit,
+            referenceYear: 2026,
+            sourceLabel: '门诊现行开放服务目录基准费',
+            description: service.description || `预计时长约 ${service.durationMinutes} 分钟（含 ${service.bufferMinutes} 分钟诊室准备）；实际治疗方案与费用以到店面诊为准。`,
+            bookingServiceId: service.id,
+          }));
+        }
+      }
       const categories = ['全部', ...new Set(items.map(item => item.category))];
-      this.setData({ items: items.map(referenceView), categories, selectedCategory: categories.includes(this.data.selectedCategory) ? this.data.selectedCategory : '全部', referenceYearLabel: [...new Set(items.map(item => item.referenceYear))].join(' / ') });
+      const yearLabel = usingCatalogFallback ? '现行服务目录' : [...new Set(items.map(item => item.referenceYear))].join(' / ');
+      this.setData({
+        usingCatalogFallback,
+        items: items.map(referenceView),
+        categories,
+        selectedCategory: categories.includes(this.data.selectedCategory) ? this.data.selectedCategory : '全部',
+        referenceYearLabel: yearLabel,
+      });
       this.filterItems();
     } catch (error) { if (request === this.requestSequence) this.setData({ error: errorMessage(error) }); }
     finally { if (request === this.requestSequence) this.setData({ loading: false }); }

@@ -130,7 +130,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \end{enumerate}
 
 \section{建设目标与核心设计原则}
-针对上述挑战，本系统围绕“预约—到诊—治疗耗材—线下结账—经营激励”全链路确立五项核心设计原则：
+针对上述挑战，本文遵循现代信息系统分析与设计方法论及软件文档编制规范\upcite{ref_satzinger,ref_gbt8567}，围绕“预约—到诊—治疗耗材—线下结账—经营激励”全链路确立五项核心设计原则：
 \begin{enumerate}
 \item \textbf{单一权威数据源}：官网展示、员工工作台与微信小程序共用同一套 Fastify 应用服务与 PostgreSQL 17 事务数据库，排班发布、短时占位、预约确认与结算结果全部以服务端持久化记录为准。
 \item \textbf{资源硬冲突下沉至数据库层}：医生跨店班次不重叠、同医生/同牙椅/同患者时段不重叠、单次就诊唯一结算单及激励发放总额不超批复额度等核心约束，均通过数据库排他约束、唯一索引或触发器刚性兜底。
@@ -210,7 +210,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \begin{enumerate}
 \item \textbf{微信一键登录资质受限与安全替代闭环}：微信小程序原生一键授权与手机号快捷获取接口要求具备已认证的企业主体资质。本项目属于高校课程实践系统，不具备医疗机构企业主体资质，因此认证配置接口明确声明 \texttt{wechatLoginEnabled:\allowbreak{} false}，且 \texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}auth/\allowbreak{}wechat} 显式返回 \texttt{501 WECHAT\_\allowbreak{}NOT\_\allowbreak{}CONFIGURED}。患者端以“账号密码登录 + 自主注册 + 前台 10 分钟一次性邀请码绑定既有档案”完整实现身份验证闭环，保证线下已建档患者绑定后仍沿用原患者主键与历史档案。
 \item \textbf{在岗医生可承接项目范围与展示特长分工}：在预约与接诊业务中，只要诊疗项目已配置在门诊开放目录且纳入当班可约项目清单，该门诊全部已排班在岗医生均可承接预约与实际治疗。专业资格字典表与医生持证归档表用于总部内部资质台账管理，医生个人简介与擅长方向用于公开展示和患者选医。
-\item \textbf{患者隐私分级同意与未成年人保护}：系统内置版本化隐私告知（现行版本 \texttt{2026-\allowbreak{}11-\allowbreak{}06-\allowbreak{}v2}），区分一般告知同意与医疗敏感信息单独同意；系统自动根据患者出生日期判断是否未满 14 周岁，未满 14 周岁必须由父母或其他监护人填写姓名、关系并确认同意。患者撤回同意后仍可浏览公开目录及取消已有预约，但无法新建占位或修改档案。
+\item \textbf{患者隐私分级同意与未成年人保护}：依据个人信息安全保护规范\upcite{ref_gbt35273}，系统内置版本化隐私告知（现行版本 \texttt{2026-\allowbreak{}11-\allowbreak{}06-\allowbreak{}v2}），区分一般告知同意与医疗敏感信息单独同意；系统自动根据患者出生日期判断是否未满 14 周岁，未满 14 周岁必须由父母或其他监护人填写姓名、关系并确认同意。患者撤回同意后仍可浏览公开目录及取消已有预约，但无法新建占位或修改档案。
 \item \textbf{诊后正向结算闭环与单价确认机制}：现行就诊与结算模块（\texttt{visits.\allowbreak{}ts}）围绕“到诊确认—实际接诊医生提交治疗与耗材—前台生成唯一结算单—分次登记线下实收”的正向流程构建，严格校验防重开单、幂等收款与防超收。实际治疗确认接口允许接诊医生提交 \texttt{0} 至 \texttt{100,\allowbreak{}000,\allowbreak{}000} 分整数单价，且当前阶段通过“仅实际接诊医生可确认治疗、前台开单前现场核对总金额”的管理复核确保金额准确。
 \end{enumerate}
 
@@ -281,9 +281,9 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{BP01} & \Cell{跨店排班与服务容量发布} & \Cell{总部运营、门诊店长} & \Cell{UC-02、UC-03、UC-04} & \Cell{已发布医生班次、班次开放项目清单与牙椅停用区间；同医生异店班次间强制满足 30 分钟转场间隔。}\\[1.5pt]
 \Cell{BP02} & \Cell{小程序与前台双渠道预约确认} & \Cell{患者、门诊前台} & \Cell{UC-01、UC-05、UC-06} & \Cell{全连锁患者主档与隐私同意、300 秒短时占位及带策略快照的正式预约；同医生/牙椅/患者零重叠。}\\[1.5pt]
 \Cell{BP03} & \Cell{预约原子改期与取消登记} & \Cell{患者、门诊前台、门诊店长} & \Cell{UC-07} & \Cell{提前 120 分钟内的原子改期替换或取消登记，完整留存变更原因与前驱预约关联；失败时原约与占用不变。}\\[1.5pt]
-\Cell{BP04} & \Cell{到诊核验、治疗耗材确认与线下结账} & \Cell{门诊前台、接诊医生、门诊店长} & \Cell{UC-09、UC-12、UC-15、UC-16} & \Cell{实际到诊/未到记录、本院实际接诊医生指派、实际治疗及耗材成本快照、单次就诊唯一结算单与防超收实收。}\\[1.5pt]
-\Cell{BP05} & \Cell{月度运营费用录入与底稿独立复核} & \Cell{门诊店长、总部运营/财务} & \Cell{UC-19、UC-20} & \Cell{门店月度费用清单、按收入/就诊数分摊试算、从经营数据生成或手工填报月度底稿，经双人独立复核关闭。}\\[1.5pt]
-\Cell{BP06} & \Cell{跨店季度净利润与 10\% 激励闭环} & \Cell{总部制表人、总部审批人、在岗医生} & \Cell{UC-21、UC-22、UC-23、UC-24} & \Cell{全连锁全部门诊三个自然月关闭后固化季度快照、提取 10\% 基金按最大余数分配至分、独立批准发放与经营统计。}\\[1.5pt]
+\Cell{BP04} & \Cell{到诊核验、治疗耗材确认与线下结账} & \Cell{门诊前台、接诊医生、门诊店长} & \Cell{UC-08 至 UC-11} & \Cell{实际到诊/未到记录、本院实际接诊医生指派、实际治疗及耗材成本快照、单次就诊唯一结算单与防超收实收。}\\[1.5pt]
+\Cell{BP05} & \Cell{月度运营费用录入与底稿独立复核} & \Cell{门诊店长、总部运营/财务} & \Cell{UC-12、UC-13} & \Cell{门店月度费用清单、按收入/就诊数分摊试算、从经营数据生成或手工填报月度底稿，经双人独立复核关闭。}\\[1.5pt]
+\Cell{BP06} & \Cell{跨店季度净利润与 10\% 激励闭环} & \Cell{总部制表人、总部审批人、在岗医生} & \Cell{UC-14、UC-15、UC-16、UC-17} & \Cell{全连锁全部门诊三个自然月关闭后固化季度快照、提取 10\% 基金按最大余数分配至分、独立批准发放与经营统计。}\\[1.5pt]
 \end{longtable}
 }
 
@@ -390,24 +390,24 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \end{figure}
 
 \subsection{BP05：月度费用录入、底稿生成与独立复核关闭}
-门诊店长或总部按自然月登记门店运营费用清单并可按季度试算分摊利润。自然月结束后，制表人可一键由已完成就诊、耗材与运营费用生成系统月度底稿，或手工填报三类账证数据（图 \ref{BP09}）。关闭月份底稿时，系统强制由与制表人不同账号且不同员工的复核人审核，并检查当月已发布排班医生全覆盖及系统底稿数据新鲜度。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP09.pdf}
-\caption{BP09 月度账证底稿生成、独立复核与关闭序列图}\label{BP09}\end{figure}
+门诊店长或总部按自然月登记门店运营费用清单并可按季度试算分摊利润。自然月结束后，制表人可一键由已完成就诊、耗材与运营费用生成系统月度底稿，或手工填报三类账证数据（图 \ref{BP05}）。关闭月份底稿时，系统强制由与制表人不同账号且不同员工的复核人审核，并检查当月已发布排班医生全覆盖及系统底稿数据新鲜度。\par
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP05.pdf}
+\caption{BP05 月度账证底稿生成、独立复核与关闭序列图}\label{BP05}\end{figure}
 
 \subsection{BP06：跨店季度基金计算、独立批准与发放查询}
-自然季度结束且全连锁全部已登记门诊三个自然月底稿均独立复核关闭后，总部制表人生成季度激励快照（图 \ref{BP10_1}），完整保留单店亏损并跨店合并医生净贡献，按总净利润正部 10\% 提取基金及最大余数法分配至分。提交审批后由另一名总部员工独立批准，进入“待核实登记占额—凭据核实终结”两阶段发放，并开放医生本人查询（图 \ref{BP10_2}）。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP10_1.pdf}
-\caption{BP10（1/2）完整季度来源核验与医生跨店激励基金计算序列图}\label{BP10_1}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP10_2.pdf}
-\caption{BP10（2/2）季度基金独立批准、两阶段发放核实与医生本人查询序列图}\label{BP10_2}\end{figure}
+自然季度结束且全连锁全部已登记门诊三个自然月底稿均独立复核关闭后，总部制表人生成季度激励快照（图 \ref{BP06_1}），完整保留单店亏损并跨店合并医生净贡献，按总净利润正部 10\% 提取基金及最大余数法分配至分。提交审批后由另一名总部员工独立批准，进入“待核实登记占额—凭据核实终结”两阶段发放，并开放医生本人查询（图 \ref{BP06_2}）。\par
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP06_1.pdf}
+\caption{BP06（1/2）完整季度来源核验与医生跨店激励基金计算序列图}\label{BP06_1}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/BP06_2.pdf}
+\caption{BP06（2/2）季度基金独立批准、两阶段发放核实与医生本人查询序列图}\label{BP06_2}\end{figure}
 
 \chapter{系统用例与需求规约}
 
 \section{用例架构分组}
-本系统共包含 \textbf{17 项核心系统用例}，完整覆盖“患者建档与授权—目录排班—查号预约与改期—到诊接诊与耗材结账—月度费用与季度激励—经营报表与组织权限”全业务主链。17 项用例按业务生命周期分为三组，图 \ref{uc_overview_1}、图 \ref{fig:uc_overview_mid} 与图 \ref{uc_overview_4} 分别展示各子系统的角色与用例关系。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/uc_overview_1.pdf}
+本系统共包含 \textbf{17 项核心系统用例}，完整覆盖“患者建档与授权—目录排班—查号预约与改期—到诊接诊与耗材结账—月度费用与季度激励—经营报表与组织权限”全业务主链。17 项用例按业务生命周期分为三组，图 \ref{uc_overview_1}、图 \ref{fig:uc_overview_mid} 与图 \ref{uc_overview_4} 分别展示各子系统的角色与用例关系\upcite{ref_uml}。\par
+\begin{figure}[htbp]\centering\includegraphics[width=0.92\textwidth]{figures/uc_overview_1.pdf}
 \caption{患者档案、基础目录与预约下单用例总览（UC-01 至 UC-06）}\label{uc_overview_1}\end{figure}
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 {\linespread{1.0}\selectfont
 \resizebox{\textwidth}{!}{
 \begin{tikzpicture}[>=Stealth, font=\sffamily\fontsize{8.5pt}{10.5pt}\selectfont,
@@ -434,30 +434,66 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 
 % UCs generously spaced
 \node[uc, text width=3.7cm] (uc07) at (8.0,6.6) {UC-07 预约改期原子替换\\与取消原因登记};
-\node[uc, text width=3.7cm] (uc09) at (8.0,5.0) {UC-09 到诊核验、实际\\医生指派与未到确认};
-\node[uc, text width=3.7cm] (uc12) at (8.0,3.4) {UC-12 接诊医生确认实际\\治疗项目与耗材用量/补记};
-\node[uc, text width=3.1cm] (uc15) at (5.2,1.35) {UC-15 单次就诊\\唯一结算单生成};
-\node[uc, text width=3.1cm] (uc16) at (10.8,1.35) {UC-16 多方式分次\\线下收款登记};
+\node[uc, text width=3.7cm] (uc08) at (8.0,5.0) {UC-08 到诊核验、实际\\医生指派与未到确认};
+\node[uc, text width=3.7cm] (uc09) at (8.0,3.4) {UC-09 接诊医生确认实际\\治疗项目与耗材用量/补记};
+\node[uc, text width=3.1cm] (uc10) at (5.2,1.35) {UC-10 单次就诊\\唯一结算单生成};
+\node[uc, text width=3.1cm] (uc11) at (10.8,1.35) {UC-11 多方式分次\\线下收款登记};
 
 \draw[line width=0.6pt] (pat.east) -- (uc07.west);
 \draw[line width=0.6pt] (frt.east) -- (uc07.south west);
-\draw[line width=0.6pt] (frt.east) -- (uc09.west);
-\draw[line width=0.6pt] (frt.east) -- (uc15.north west);
-\draw[line width=0.6pt] (frt.south east) -- (uc16.north west);
-\draw[line width=0.6pt] (mgr.east) -- (uc09.south west);
-\draw[line width=0.6pt] (mgr.east) -- (uc15.west);
-\draw[line width=0.6pt] (doc.west) -- (uc12.east);
-\draw[line width=0.6pt] (hq.west) -- (uc09.south east);
-\draw[line width=0.6pt] (hq.west) -- (uc16.east);
+\draw[line width=0.6pt] (frt.east) -- (uc08.west);
+\draw[line width=0.6pt] (frt.east) -- (uc10.north west);
+\draw[line width=0.6pt] (frt.south east) -- (uc11.north west);
+\draw[line width=0.6pt] (mgr.east) -- (uc08.south west);
+\draw[line width=0.6pt] (mgr.east) -- (uc10.west);
+\draw[line width=0.6pt] (doc.west) -- (uc09.east);
+\draw[line width=0.6pt] (hq.west) -- (uc08.south east);
+\draw[line width=0.6pt] (hq.west) -- (uc11.east);
 
-\draw[->, dashed, line width=0.65pt] (uc16.west) -- node[above, lbl] {〈依赖〉} (uc15.east);
-\draw[->, dashed, line width=0.65pt] (uc15.north) -- node[left, lbl] {〈前置〉} (uc12.south west);
+\draw[->, dashed, line width=0.65pt] (uc11.west) -- node[above, lbl] {〈依赖〉} (uc10.east);
+\draw[->, dashed, line width=0.65pt] (uc10.north) -- node[left, lbl] {〈前置〉} (uc09.south west);
 
 \end{tikzpicture}}}
-\caption{预约变更、接诊确认与线下结算用例总览图（UC-07、UC-09、UC-12、UC-15、UC-16）}\label{fig:uc_overview_mid}
+\caption{预约变更、接诊确认与线下结算用例总览图（UC-07 至 UC-11）}\label{fig:uc_overview_mid}
 \end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/uc_overview_4.pdf}
-\caption{月度账证、季度激励、经营统计与组织治理用例总览（UC-19 至 UC-24）}\label{uc_overview_4}\end{figure}
+\begin{figure}[htbp]\centering
+{\linespread{1.0}\selectfont
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[>=Stealth, font=\sffamily\fontsize{8.5pt}{10.5pt}\selectfont,
+  box/.style={draw=black, line width=0.65pt, fill=white, rounded corners=1.5pt, align=center, inner sep=4pt},
+  uc/.style={ellipse, draw=black, line width=0.65pt, fill=white, align=center, inner sep=2.5pt, minimum width=3.4cm, minimum height=0.92cm},
+  lbl/.style={fill=white, inner sep=1.2pt, font=\sffamily\fontsize{7.5pt}{9pt}\selectfont}
+]
+\draw[line width=0.75pt] (2.8,0.2) rectangle (13.2,9.2);
+\node[anchor=north, font=\sffamily\bfseries\fontsize{9.2pt}{11pt}\selectfont] at (8.0,9.00) {月度账证、季度激励、经营统计与组织治理子系统};
+
+% Actors
+\node[box, minimum width=2.0cm] (hq)  at (1.05,5.0) {总部运营/财务};
+\node[box, minimum width=2.0cm] (mgr) at (14.95,6.9) {门诊店长};
+\node[box, minimum width=2.0cm] (doc) at (14.95,3.5) {执业医生};
+
+% Six contiguous use cases UC-12..UC-17
+\node[uc, text width=4.6cm] (u12) at (8.0,7.95) {UC-12 门诊月度运营费用、分摊试算与月度底稿};
+\node[uc, text width=4.6cm] (u13) at (8.0,6.55) {UC-13 月度底稿独立复核关闭与总部受控重开};
+\node[uc, text width=4.6cm] (u14) at (8.0,5.15) {UC-14 跨店季度净利润汇总与 10\% 激励基金计算};
+\node[uc, text width=4.6cm] (u15) at (8.0,3.75) {UC-15 季度激励独立审批、两阶段发放与医生查询};
+\node[uc, text width=4.6cm] (u16) at (8.0,2.35) {UC-16 预约变更统计、到诊履约与总部经营报表};
+\node[uc, text width=4.6cm] (u17) at (8.0,0.95) {UC-17 门诊组织维护、员工档案与岗位授权治理};
+
+% Associations
+\draw[line width=0.6pt] (hq.east) -- (u12.west);
+\draw[line width=0.6pt] (hq.east) -- (u13.west);
+\draw[line width=0.6pt] (hq.east) -- (u14.west);
+\draw[line width=0.6pt] (hq.east) -- (u15.west);
+\draw[line width=0.6pt] (hq.east) -- (u16.west);
+\draw[line width=0.6pt] (hq.east) -- (u17.west);
+\draw[line width=0.6pt] (mgr.west) -- (u12.east);
+\draw[line width=0.6pt] (mgr.west) -- (u13.east);
+\draw[line width=0.6pt] (mgr.west) -- (u16.east);
+\draw[line width=0.6pt] (mgr.west) -- (u17.east);
+\draw[line width=0.6pt] (doc.west) -- (u15.east);
+\end{tikzpicture}}}
+\caption{月度账证、季度激励、经营统计与组织治理用例总览（UC-12 至 UC-17）}\label{uc_overview_4}\end{figure}
 \section{患者主档、资源目录与跨店预约用例规约}
 \subsection{UC-01：患者建档、逐项过敏、隐私同意与账号关联}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
@@ -600,10 +636,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \end{longtable}
 }
 \section{到诊接待、实际治疗耗材与线下结算用例规约}
-\subsection{UC-09：到诊核验、实际医生指派与未到确认}
+\subsection{UC-08：到诊核验、实际医生指派与未到确认}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-09 到诊核验、实际医生指派与未到确认用例规约}\label{tab:spec_uc_09}\\
+\caption{UC-08 到诊核验、实际医生指派与未到确认用例规约}\label{tab:spec_uc_08}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -611,7 +647,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-09} — 到诊核验、实际医生指派与未到确认}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-08} — 到诊核验、实际医生指派与未到确认}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{门诊前台、门诊店长、总部运营（执行签到、改派医生与登记未到）；医生（只读查看本人相关就诊）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{关联预约处于 \texttt{confirmed} 状态且就诊尚未处于 \texttt{completed} 状态。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）前台通过 \texttt{GET /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}eligible-\allowbreak{}doctors} 获取本门诊拥有 \texttt{doctor} 角色且账号与档案均启用的在岗医生名单；（2）进入预约开始前 2 小时窗口后，前台提交 \texttt{status=\allowbreak{}'\allowbreak{}arrived'\allowbreak{}} 与选定的实际接诊医生，系统加预约行锁并写入或更新 \texttt{visits}（保留首次 \texttt{arrived\_\allowbreak{}at}，治疗确认前允许更换同门诊另一名在岗医生）；（3）若预约计划结束时间已过且患者未曾到诊，前台提交 \texttt{status=\allowbreak{}'\allowbreak{}no\_\allowbreak{}show'\allowbreak{}} 确认未到；如患者事后迟到，允许由 \texttt{no\_show} 补登为 \texttt{arrived}。}\\[1.5pt]
@@ -620,10 +656,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{visits}、\texttt{appointments}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}、\texttt{audit\_\allowbreak{}events}；\texttt{GET /\allowbreak{}staff/\allowbreak{}visits}、\texttt{GET /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id}、\texttt{GET /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}eligible-\allowbreak{}doctors}、\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}attendance}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-12：接诊医生确认实际治疗项目与耗材用量及补记}
+\subsection{UC-09：接诊医生确认实际治疗项目与耗材用量及补记}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-12 接诊医生确认实际治疗项目与耗材用量及补记用例规约}\label{tab:spec_uc_12}\\
+\caption{UC-09 接诊医生确认实际治疗项目与耗材用量及补记用例规约}\label{tab:spec_uc_09}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -631,7 +667,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-12} — 接诊医生确认实际治疗项目与耗材用量及补记}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-09} — 接诊医生确认实际治疗项目与耗材用量及补记}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{实际接诊医生（仅本人可确认治疗与补记耗材）；前台、店长与总部（只读查看治疗与耗材明细）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{就诊记录已处于 \texttt{arrived} 状态，且调用者账号绑定的 \texttt{staffId} 等于 \texttt{visits.\allowbreak{}doctor\_\allowbreak{}id} 并具备本门诊医生角色。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）接诊医生提交 1–30 项互不重复的实际诊疗项目（每项含 \texttt{serviceId}、数量 1–99、实际整数分单价 \texttt{unitPriceCents}）及可选的 0–40 项医疗耗材（名称、单位、千分位数量 \texttt{quantityMilli} 1–1,000,000、单位成本 \texttt{unitCostCents} 0–10,000,000 分）；（2）服务端逐项校验所选项目属于就诊门诊开放目录且启用，将服务名称、单位与单价快照写入 \texttt{visit\_\allowbreak{}treatments}，将耗材写入 \texttt{visit\_\allowbreak{}materials}（由数据库生成列自动四舍五入计算 \texttt{cost\_\allowbreak{}cents}），并将 \texttt{visits} 置为 \texttt{completed}、记录 \texttt{completed\_\allowbreak{}at} 与 \texttt{materials\_\allowbreak{}recorded}；（3）若确认治疗时暂未录入耗材，实际接诊医生在当月系统核算底稿关闭前可通过 \texttt{PUT /\allowbreak{}materials} 一次性补记耗材。}\\[1.5pt]
@@ -640,10 +676,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visit\_\allowbreak{}materials}、\texttt{clinic\_\allowbreak{}services}、\texttt{incentive\_\allowbreak{}months}；\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}treatments}、\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}materials}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-15：单次就诊唯一结算单生成}
+\subsection{UC-10：单次就诊唯一结算单生成}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-15 单次就诊唯一结算单生成用例规约}\label{tab:spec_uc_15}\\
+\caption{UC-10 单次就诊唯一结算单生成用例规约}\label{tab:spec_uc_10}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -651,7 +687,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-15} — 单次就诊唯一结算单生成}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-10} — 单次就诊唯一结算单生成}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{授权门诊前台、门诊店长、总部运营。}\\[1.5pt]
 \Cell{前置条件} & \Cell{对应就诊已由接诊医生完成实际治疗确认（\texttt{visits.\allowbreak{}status=\allowbreak{}'\allowbreak{}completed'\allowbreak{}}）且至少存在一条 \texttt{visit\_\allowbreak{}treatments} 记录。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）前台发起开单请求，服务端锁定对应预约行并核对门店操作权限与治疗完成状态；（2）事务汇总 \texttt{visit\_\allowbreak{}treatments} 中全部行金额（\texttt{sum(\allowbreak{}quantity * unit\_\allowbreak{}price\_\allowbreak{}cents)}），通过 \texttt{INSERT INTO visit\_\allowbreak{}invoices .\allowbreak{}.\allowbreak{}.\allowbreak{} ON CONFLICT(\allowbreak{}appointment\_\allowbreak{}id) DO NOTHING} 生成或复用唯一结算单；（3）仅首次创建时记录 \texttt{visit.\allowbreak{}invoice\_\allowbreak{}issued} 审计事件，并返回包含结算单号、总额、开单时间及实收明细的完整就诊详情。}\\[1.5pt]
@@ -660,10 +696,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visits}、\texttt{audit\_\allowbreak{}events}；\texttt{POST /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}invoice}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-16：多方式分次线下收款登记}
+\subsection{UC-11：多方式分次线下收款登记}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-16 多方式分次线下收款登记用例规约}\label{tab:spec_uc_16}\\
+\caption{UC-11 多方式分次线下收款登记用例规约}\label{tab:spec_uc_11}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -671,7 +707,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-16} — 多方式分次线下收款登记}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-11} — 多方式分次线下收款登记}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{授权门诊前台、门诊店长、总部运营。}\\[1.5pt]
 \Cell{前置条件} & \Cell{该次就诊已生成唯一结算单（\texttt{visit\_\allowbreak{}invoices}）；客户端须为每笔收款操作生成唯一 UUID \texttt{commandKey}。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）前台输入本次实收正整数金额（分）、线下收款方式（\texttt{cash}、\texttt{wechat}、\texttt{alipay}、\texttt{card} 或 \texttt{transfer}）、付款凭证号（非现金方式必填）及 \texttt{commandKey}；（2）事务锁定预约行并核对结算单存在性；（3）先按 \texttt{command\_\allowbreak{}key} 查重：若已存在且结算单、金额、方式与凭证号完全一致则幂等返回，否则拦截 \texttt{409 PAYMENT\_\allowbreak{}KEY\_\allowbreak{}REUSED}；（4）累计该结算单已有实收，校验本次金额不超过剩余未收款后插入 \texttt{visit\_\allowbreak{}payments} 并写审计，返回最新已收与未收余额。}\\[1.5pt]
@@ -681,10 +717,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \end{longtable}
 }
 \section{月度费用底稿、季度激励核算与组织治理用例规约}
-\subsection{UC-19：门诊月度运营费用录入、分摊试算与月度账证底稿}
+\subsection{UC-12：门诊月度运营费用录入、分摊试算与月度账证底稿}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-19 门诊月度运营费用录入、分摊试算与月度账证底稿用例规约}\label{tab:spec_uc_19}\\
+\caption{UC-12 门诊月度运营费用录入、分摊试算与月度账证底稿用例规约}\label{tab:spec_uc_12}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -692,7 +728,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-19} — 门诊月度运营费用录入、分摊试算与月度账证底稿}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-12} — 门诊月度运营费用录入、分摊试算与月度账证底稿}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{门诊店长（授权门诊）、总部运营/财务（全连锁）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{录入运营费用不得晚于当前自然月；生成或录入正式月度底稿须针对已结束的自然月，且操作者账号须绑定有效在岗员工档案。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）\textbf{运营费用维护}：店长或总部按门诊和自然月录入最多 40 项费用明细（科目、正整数分金额、凭据说明），通过乐观锁保存到 \texttt{clinic\_\allowbreak{}monthly\_\allowbreak{}expenses}；（2）\textbf{季度经营与分摊试算}：在 \texttt{REPEATABLE READ READ ONLY} 隔离级别下实时汇总各门诊已完成就诊收入、耗材与运营费用，优先按医生收入占比（零收入月按已完成就诊数）采用最大余数法分摊费用，计算预估净利润与全连锁预估激励；（3）\textbf{月度底稿生成与维护}：自然月结束后，制表人可通过 \texttt{from-\allowbreak{}visits} 一键由经营数据生成系统月度底稿，或通过手工接口填报经外部账证核对的医生三类金额及凭据（无业务月份可声明 \texttt{noActivity=\allowbreak{}true}）；每次修订仅追加新的 \texttt{source\_\allowbreak{}revision} 版本至 \texttt{doctor\_\allowbreak{}financial\_\allowbreak{}sources}，不覆盖历史版本。}\\[1.5pt]
@@ -701,10 +737,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{clinic\_\allowbreak{}monthly\_\allowbreak{}expenses}、\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}financial\_\allowbreak{}sources}、\texttt{visits}、\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}materials}；\texttt{GET/\allowbreak{}PUT /\allowbreak{}compensation/\allowbreak{}operating-\allowbreak{}expenses}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}visit-\allowbreak{}profit}、\texttt{POST /\allowbreak{}compensation/\allowbreak{}months/\allowbreak{}from-\allowbreak{}visits}、\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}compensation/\allowbreak{}months}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-20：月度底稿独立复核关闭与总部受控重开}
+\subsection{UC-13：月度底稿独立复核关闭与总部受控重开}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-20 月度底稿独立复核关闭与总部受控重开用例规约}\label{tab:spec_uc_20}\\
+\caption{UC-13 月度底稿独立复核关闭与总部受控重开用例规约}\label{tab:spec_uc_13}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -712,7 +748,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-20} — 月度底稿独立复核关闭与总部受控重开}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-13} — 月度底稿独立复核关闭与总部受控重开}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{授权门诊店长或总部员工（独立复核关闭）、总部员工（受控重开）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{关闭操作要求底稿处于 \texttt{draft} 状态、所属月份已结束，且复核人与制表人在账号及员工档案两个维度均不相同；重开操作仅限总部且目标底稿未被任何有效季度快照引用。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）\textbf{独立复核关闭}：复核人携带 \texttt{expectedVersion} 提交关闭；事务获取核算周期咨询锁，核对复核人与制表人双维度分离；若为系统生成底稿，重新对比当前经营数据以防提交后发生补记耗材或调费导致底稿陈旧；核查当月该门诊所有已发布出诊班次的医生是否均已列明财务数据（零收入医生亦须显式列示零金额及依据）；全部通过后置 \texttt{status=\allowbreak{}'\allowbreak{}closed'\allowbreak{}} 并锁定复核身份；（2）\textbf{总部重开}：总部人员填写重开原因并校验该底稿未被任何非作废季度快照引用后，将其恢复为 \texttt{draft} 并写入审计，保留原来源修订号以便制表人新增修订。}\\[1.5pt]
@@ -721,10 +757,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}financial\_\allowbreak{}sources}、\texttt{doctor\_\allowbreak{}shifts}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}；\texttt{POST /\allowbreak{}compensation/\allowbreak{}months/\allowbreak{}:\allowbreak{}id/\allowbreak{}close}、\texttt{POST /\allowbreak{}compensation/\allowbreak{}months/\allowbreak{}:\allowbreak{}id/\allowbreak{}reopen}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-21：跨店季度净利润汇总与 10\% 激励基金计算}
+\subsection{UC-14：跨店季度净利润汇总与 10\% 激励基金计算}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-21 跨店季度净利润汇总与 10\% 激励基金计算用例规约}\label{tab:spec_uc_21}\\
+\caption{UC-14 跨店季度净利润汇总与 10\% 激励基金计算用例规约}\label{tab:spec_uc_14}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -732,7 +768,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-21} — 跨店季度净利润汇总与 10\% 激励基金计算}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-14} — 跨店季度净利润汇总与 10\% 激励基金计算}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{总部运营/财务（制表生成季度快照）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{目标自然季度已完全结束；全连锁全部已登记门诊（含停用或零业务门店）在该季度的全部三个自然月底稿均已处于 \texttt{closed} 状态。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）总部制表人提交目标季度编码（如 \texttt{2026-Q3}）与总核算依据；（2）事务获取周期咨询锁，校验存在全部 \texttt{C × 3} 份已关闭月度底稿（\texttt{C} 为全部已登记门诊数），且本季度尚无非作废有效快照；（3）按 \texttt{(门诊, 医生)} 汇总三类金额与净利润并持久化至不可变表 \texttt{doctor\_\allowbreak{}quarter\_\allowbreak{}results}（保留单店亏损）；（4）跨店合并每位医生的总净贡献并计算全连锁总净利润，当总净利润大于零时按 \texttt{(\allowbreak{}总净利润 +\allowbreak{} 5) /\allowbreak{} 10}（整分四舍五入）提取 10\% 激励基金；（5）按正向净贡献权重采用最大余数法分配至整分（同余按工号、再按 \texttt{doctor\_\allowbreak{}id} 稳定排序），单事务冻结 \texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources} 与 \texttt{incentive\_\allowbreak{}allocations}。}\\[1.5pt]
@@ -741,10 +777,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}、\texttt{doctor\_\allowbreak{}quarter\_\allowbreak{}results}、\texttt{incentive\_\allowbreak{}allocations}、\texttt{incentive\_\allowbreak{}months}；\texttt{GET /\allowbreak{}compensation/\allowbreak{}quarters}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}quarters/\allowbreak{}:\allowbreak{}id}、\texttt{POST /\allowbreak{}compensation/\allowbreak{}quarters}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-22：季度激励独立审批、作废重算、两阶段发放与医生查询}
+\subsection{UC-15：季度激励独立审批、作废重算、两阶段发放与医生查询}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-22 季度激励独立审批、作废重算、两阶段发放与医生查询用例规约}\label{tab:spec_uc_22}\\
+\caption{UC-15 季度激励独立审批、作废重算、两阶段发放与医生查询用例规约}\label{tab:spec_uc_15}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -752,7 +788,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-22} — 季度激励独立审批、作废重算、两阶段发放与医生查询}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-15} — 季度激励独立审批、作废重算、两阶段发放与医生查询}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{总部制表人（提交、作废）、另一总部审批人（独立批准、登记与核实发放）、执业医生（本人查询）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{批准要求快照处于 \texttt{submitted} 且审批人与制表人双维度不同；发放要求快照处于 \texttt{approved}；医生查询须账号已关联员工档案。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）\textbf{提交与独立批准}：制表人将 \texttt{draft} 快照提交为 \texttt{submitted}；另一总部员工批准时系统重新核对全部来源月底稿仍为 \texttt{closed} 且修订号未变、个人份额合计严格等于基金总额后置为 \texttt{approved}；未批准前允许填写作废原因置为 \texttt{voided} 以解锁月度底稿重算；（2）\textbf{两阶段凭据发放}：对已批准的个人份额，总部携带唯一付款凭据 \texttt{reference} 发起发放登记为 \texttt{pending}（即时占用可发额度，并发校验 \texttt{pending +\allowbreak{} succeeded <=\allowbreak{} amount\_\allowbreak{}cents}）；银行或财务核实实际到账结果后，凭唯一结果凭据 \texttt{result\_\allowbreak{}reference} 终结为 \texttt{succeeded}（确认支出）或 \texttt{failed}（释放可发额度）；（3）\textbf{医生本人查询}：执业医生通过 \texttt{/\allowbreak{}compensation/\allowbreak{}me} 查看本人全部已批准季度的净贡献、批复份额、已发放、待核实及剩余余额。}\\[1.5pt]
@@ -761,10 +797,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}allocations}、\texttt{incentive\_\allowbreak{}payments}；\texttt{POST /\allowbreak{}compensation/\allowbreak{}quarters/\allowbreak{}:\allowbreak{}id/\allowbreak{}submit|\allowbreak{}approve|\allowbreak{}void}、\texttt{POST /\allowbreak{}compensation/\allowbreak{}allocations/\allowbreak{}:\allowbreak{}id/\allowbreak{}payments}、\texttt{POST /\allowbreak{}compensation/\allowbreak{}payments/\allowbreak{}:\allowbreak{}id/\allowbreak{}resolve}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}me}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-23：预约变更统计、到诊履约与总部经营报表}
+\subsection{UC-16：预约变更统计、到诊履约与总部经营报表}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-23 预约变更统计、到诊履约与总部经营报表用例规约}\label{tab:spec_uc_23}\\
+\caption{UC-16 预约变更统计、到诊履约与总部经营报表用例规约}\label{tab:spec_uc_16}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -772,7 +808,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-23} — 预约变更统计、到诊履约与总部经营报表}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-16} — 预约变更统计、到诊履约与总部经营报表}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{总部运营（跨店经营报表、全店预约及排班统计）、门诊店长与前台（授权门诊预约与排班统计）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{经营报表查询区间有效且不超过 365 天，且操作者具备总部角色。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）总部指定日期范围（\texttt{from} 至 \texttt{to}）及可选门诊、医生条件调用 \texttt{/\allowbreak{}staff/\allowbreak{}visit-\allowbreak{}report}，服务端按中国时区按日界统计该区间内各 \texttt{(\allowbreak{}门诊,\allowbreak{} 实际接诊医生)} 的治疗完成数、开单应收总额、实际到账实收总额及演示就诊数；（2）门店管理人员通过预约总览与排班视图按日期、门店与状态筛查已确认、已改期、已取消记录及其变更原因轨迹，辅助评估爽约与空档情况并动态调整后续排班。}\\[1.5pt]
@@ -781,10 +817,10 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \Cell{关联数据表与接口} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}payments}、\texttt{appointments}、\texttt{appointment\_\allowbreak{}events}、\texttt{doctor\_\allowbreak{}shifts}；\texttt{GET /\allowbreak{}staff/\allowbreak{}visit-\allowbreak{}report}、\texttt{GET /\allowbreak{}staff/\allowbreak{}appointments}、\texttt{GET /\allowbreak{}shifts}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}visit-\allowbreak{}profit}。}\\[1.5pt]
 \end{longtable}
 }
-\subsection{UC-24：门诊组织维护、员工档案、账号生命周期与岗位授权}
+\subsection{UC-17：门诊组织维护、员工档案、账号生命周期与岗位授权}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{2.682cm}@{\hspace{0.16cm}}p{13.078cm}@{}}
-\caption{UC-24 门诊组织维护、员工档案、账号生命周期与岗位授权用例规约}\label{tab:spec_uc_24}\\
+\caption{UC-17 门诊组织维护、员工档案、账号生命周期与岗位授权用例规约}\label{tab:spec_uc_17}\\
 \toprule
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endfirsthead
@@ -792,13 +828,13 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \bfseries \Cell{规约项} & \bfseries \Cell{详细规格说明}\\\midrule
 \endhead
 \bottomrule\endlastfoot
-\Cell{用例编号与名称} & \Cell{\textbf{UC-24} — 门诊组织维护、员工档案、账号生命周期与岗位授权}\\[1.5pt]
+\Cell{用例编号与名称} & \Cell{\textbf{UC-17} — 门诊组织维护、员工档案、账号生命周期与岗位授权}\\[1.5pt]
 \Cell{参与角色与范围} & \Cell{总部运营（全连锁门店、员工账号、非医生人事档案与岗位授权治理）、授权店长（维护本门诊信息）、全部已登录用户（本人修改密码）。}\\[1.5pt]
 \Cell{前置条件} & \Cell{员工账号与非医生档案管理仅限总部；修改账号、重置密码与编辑档案均须携带乐观锁版本号。}\\[1.5pt]
 \Cell{主成功场景} & \Cell{（1）总部创建员工账号时设置至少 12 位临时密码并自动置 \texttt{must\_\allowbreak{}change\_\allowbreak{}password=\allowbreak{}true}，同时原子绑定可选 \texttt{staffId} 及至少一条岗位门店授权（\texttt{hq} 不绑定门诊，\texttt{manager/\allowbreak{}front/\allowbreak{}doctor} 必绑有效门诊，含 \texttt{doctor} 岗位须绑定启用中的执业牙医档案）；（2）员工首次登录后，服务端中间件强制拦截除 \texttt{/me}、\texttt{/\allowbreak{}auth/\allowbreak{}change-\allowbreak{}password} 与 \texttt{/\allowbreak{}auth/\allowbreak{}logout} 外的全部接口，直至完成改密并清除其他会话；（3）总部调整他人岗位、停用账号或重置临时密码时递增 \texttt{account\_\allowbreak{}version} 并即时删除目标账号全部活跃 \texttt{sessions}，强制下线重新鉴权；（4）总部可独立维护非医生行政/前台员工人事档案（\texttt{/\allowbreak{}staff/\allowbreak{}profiles}）。}\\[1.5pt]
 \Cell{关键扩展与异常} & \Cell{（1）禁止修改本人岗位、停用本人账号或通过管理员接口重置本人密码（\texttt{403 SELF\_\allowbreak{}ACCOUNT\_\allowbreak{}CHANGE\_\allowbreak{}DENIED /\allowbreak{} SELF\_\allowbreak{}RESET\_\allowbreak{}DENIED}）；（2）系统通过咨询锁串行保护最后一个有效总部账号，禁止将其停用或撤销 \texttt{hq} 岗位（\texttt{409 LAST\_\allowbreak{}HQ\_\allowbreak{}ACCOUNT}）；（3）患者账号不可与员工档案交叉关联。}\\[1.5pt]
 \Cell{后置状态与不变量} & \Cell{组织权限、账号会话与人事档案保持严格一致，调岗与停用即时生效且全程留存审计日志。}\\[1.5pt]
-\Cell{关联数据表与接口} & \Cell{\texttt{clinics}、\texttt{users}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}、\texttt{sessions}、\texttt{audit\_\allowbreak{}events}；\texttt{POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}clinics}、\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}accounts}、\texttt{POST /\allowbreak{}staff/\allowbreak{}accounts/\allowbreak{}:\allowbreak{}id/\allowbreak{}reset-\allowbreak{}password}、\texttt{POST /\allowbreak{}auth/\allowbreak{}change-\allowbreak{}password}、\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}profiles}。}\\[1.5pt]
+\Cell{关联数据表与接口} & \Cell{\texttt{clinics}、\texttt{users}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}、\texttt{sessions}、\texttt{audit\_\allowbreak{}events}；\texttt{POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}clinics}、\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}accounts}、\texttt{POST /\allowbreak{}staff/\allowbreak{}accounts/\allowbreak{}:\allowbreak{}id/\allowbreak{}reset-\allowbreak{}password}、\texttt{POST /\allowbreak{}auth/\allowbreak{}change-\allowbreak{}password}、\texttt{GET/POST/PUT /staff/\allowbreak{}profiles}。}\\[1.5pt]
 \end{longtable}
 }
 
@@ -809,7 +845,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 
 \subsection{预约与资源占用状态机}
 图 \ref{st_appointment} 展示预约从短时占位、正式确认、改期替换或取消到履约完成的全生命周期状态转换，表 \ref{tab:tr_appointment} 给出各状态转换的精确触发事件、监护条件与数据库动作。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/st_appointment.pdf}
+\begin{figure}[htbp]\centering\includegraphics[width=0.94\textwidth]{figures/st_appointment.pdf}
 \caption{预约与资源占用生命周期状态机}\label{st_appointment}\end{figure}
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
 \begin{longtable}{@{}p{1.112cm}@{\hspace{0.16cm}}p{2.526cm}@{\hspace{0.16cm}}p{3.234cm}@{\hspace{0.16cm}}p{4.143cm}@{\hspace{0.16cm}}p{4.265cm}@{}}
@@ -902,7 +938,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 
 \subsection{月度账证、季度激励基金与发放状态机}
 图 \ref{st_quarter} 概括了月度底稿（\texttt{draft/\allowbreak{}closed}）、季度激励快照（\texttt{draft/\allowbreak{}submitted/\allowbreak{}approved/\allowbreak{}voided}）与两阶段发放（\texttt{pending/\allowbreak{}succeeded/\allowbreak{}failed}）的完整状态跃迁与双向守恒约束。其中已批准季度快照不可作废、终态发放记录不可覆盖且禁止物理删除，均由 PostgreSQL 表级检查约束与触发器刚性保护。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/st_quarter.pdf}
+\begin{figure}[htbp]\centering\includegraphics[width=0.94\textwidth]{figures/st_quarter.pdf}
 \caption{月度底稿、季度激励基金与两阶段发放状态机}\label{st_quarter}\end{figure}
 
 \section{系统用例的边界—控制—实体分析与协作序列}
@@ -1007,12 +1043,12 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_07.pdf}
 \caption{UC-07 原子改期与取消内部序列图}\label{seq_UC_07}\end{figure}
 
-\subsection{UC-09、UC-12、UC-15 与 UC-16：到诊接待、治疗耗材与线下结算协作}
-\texttt{UC-09}（到诊核验与未到确认）的分析类图与序列图如图 \ref{class_UC_09} 与图 \ref{seq_UC_09} 所示。\texttt{UC-12}（实际治疗确认与关账前耗材补记）以及 \texttt{UC-\allowbreak{}15/\allowbreak{}UC-\allowbreak{}16}（单次就诊唯一结算单与多方式分次线下收款）严格对齐 \texttt{booking-\allowbreak{}api/\allowbreak{}src/\allowbreak{}visits.\allowbreak{}ts} 的事务锁、权限判定与幂等键机制，如图 \ref{fig:seq_uc12} 与图 \ref{fig:seq_uc15_16} 所示。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_09.pdf}
-\caption{UC-09 到诊核验与未到确认分析类图}\label{class_UC_09}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_09.pdf}
-\caption{UC-09 到诊与未到核实内部序列图}\label{seq_UC_09}\end{figure}
+\subsection{UC-08 至 UC-11：到诊接待、治疗耗材与线下结算协作}
+\texttt{UC-08}（到诊核验与未到确认）的分析类图与序列图如图 \ref{class_UC_08} 与图 \ref{seq_UC_08} 所示。\texttt{UC-09}（实际治疗确认与关账前耗材补记）以及 \texttt{UC-\allowbreak{}15/\allowbreak{}UC-\allowbreak{}16}（单次就诊唯一结算单与多方式分次线下收款）严格对齐 \texttt{booking-\allowbreak{}api/\allowbreak{}src/\allowbreak{}visits.\allowbreak{}ts} 的事务锁、权限判定与幂等键机制，如图 \ref{fig:seq_uc12} 与图 \ref{fig:seq_uc15_16} 所示。\par
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_08.pdf}
+\caption{UC-08 到诊核验与未到确认分析类图}\label{class_UC_08}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_08.pdf}
+\caption{UC-08 到诊与未到核实内部序列图}\label{seq_UC_08}\end{figure}
 \begin{figure}[H]\centering
 {\linespread{1.0}\selectfont
 \resizebox{\textwidth}{!}{
@@ -1049,7 +1085,7 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
 \draw[->, dashed, line width=0.6pt] (5.5,1.12) -- node[above, lbl] {09 若月度底稿已关闭则返回 409 MONTH\_CLOSED 要求总部重开} (1.5,1.12);
 
 \end{tikzpicture}}}
-\caption{UC-12 接诊医生确认实际治疗项目与耗材用量/补记序列图}\label{fig:seq_uc12}
+\caption{UC-09 接诊医生确认实际治疗项目与耗材用量/补记序列图}\label{fig:seq_uc12}
 \end{figure}
 \begin{figure}[H]\centering
 {\linespread{1.0}\selectfont
@@ -1073,53 +1109,53 @@ Andrew's Dental Chain (ADC) operates 15 dental clinics across Guangdong Province
   \draw[dashed, line width=0.55pt] (\x,7.8) -- (\x,0.3);
 }
 
-\draw[->, line width=0.65pt] (1.5,7.25) -- node[above, lbl] {01 UC-15：POST /staff/visits/:id/invoice 请求开具结算单} (5.5,7.25);
+\draw[->, line width=0.65pt] (1.5,7.25) -- node[above, lbl] {01 UC-10：POST /staff/visits/:id/invoice 请求开具结算单} (5.5,7.25);
 \draw[->, line width=0.65pt] (5.5,6.52) -- node[above, lbl] {02 锁预约并校验 visits.status=completed 及门店权限} (9.8,6.52);
 \draw[->, line width=0.65pt] (5.5,5.80) -- node[above, lbl] {03 汇总治疗行总额，ON CONFLICT(appointment\_id) 幂等写入} (9.8,5.80);
 \draw[->, dashed, line width=0.6pt] (5.5,5.08) -- node[above, lbl] {04 返回单次就诊唯一结算单号与应收总额} (1.5,5.08);
 
-\draw[->, line width=0.65pt] (1.5,4.22) -- node[above, lbl] {05 UC-16：POST /payments 提交金额、方式、凭证号与 commandKey} (5.5,4.22);
+\draw[->, line width=0.65pt] (1.5,4.22) -- node[above, lbl] {05 UC-11：POST /payments 提交金额、方式、凭证号与 commandKey} (5.5,4.22);
 \draw[->, line width=0.65pt] (5.5,3.48) -- node[above, lbl] {06 校验非现金必填凭证号、结算单存在及 commandKey 幂等} (14.0,3.48);
 \draw[->, line width=0.65pt] (5.5,2.74) -- node[above, lbl] {07 汇总历史实收：校验本次金额 $\le$ 应收总额 $-$ 累计已收} (14.0,2.74);
 \draw[->, line width=0.65pt] (5.5,2.00) -- node[above, lbl] {08 写入 visit\_payments 并追加 audit\_events 审计} (14.0,2.00);
 \draw[->, dashed, line width=0.6pt] (5.5,1.15) -- node[above, lbl] {09 返回结算单、历次实收与剩余未收（超额则返回 409 拦截）} (1.5,1.15);
 
 \end{tikzpicture}}}
-\caption{UC-15 与 UC-16 单次就诊唯一出单及多方式分次线下收款序列图}\label{fig:seq_uc15_16}
+\caption{UC-10 与 UC-11 单次就诊唯一出单及多方式分次线下收款序列图}\label{fig:seq_uc15_16}
 \end{figure}
 
-\subsection{UC-19 至 UC-24：月度底稿、季度激励、统计与组织治理协作}
-薪酬激励、经营统计与组织授权子系统的 6 项核心用例（\texttt{UC-19} 至 \texttt{UC-24}）涉及强一致性的双人复核、不可变版本修订、季度来源锁定、发放额度守恒及账号即时下线，其完整分析类图与内部协作序列如图 \ref{class_UC_19} 至图 \ref{seq_UC_24} 所示。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_19.pdf}
-\caption{UC-19 月度账证底稿分析实体类图}\label{class_UC_19}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_19.pdf}
-\caption{UC-19 月度账证底稿保存内部序列图}\label{seq_UC_19}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_20.pdf}
-\caption{UC-20 月度复核关闭与季度引用检查分析类图}\label{class_UC_20}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_20.pdf}
-\caption{UC-20（1/2）月度底稿独立复核关闭序列图}\label{seq_UC_20}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_20_reopen.pdf}
-\caption{UC-20（2/2）总部受控重开与季度引用校验序列图}\label{seq_UC_20_reopen}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_21.pdf}
-\caption{UC-21 跨店季度净利润与基金分配分析类图}\label{class_UC_21}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_21.pdf}
-\caption{UC-21 季度激励基金快照生成序列图}\label{seq_UC_21}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_22.pdf}
-\caption{UC-22 季度激励审批与两阶段发放分析类图}\label{class_UC_22}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_22.pdf}
-\caption{UC-22（1/2）季度快照提交、独立批准与本人查询序列图}\label{seq_UC_22}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_22_payments.pdf}
-\caption{UC-22（2/2）个人额度发放占额与实际凭据核实序列图}\label{seq_UC_22_payments}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_23.pdf}
-\caption{UC-23 预约事件、到诊与经营统计分析类图}\label{class_UC_23}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_23_1.pdf}
-\caption{UC-23（1/2）取消改期原因与到诊统计序列图}\label{seq_UC_23_1}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_23_2.pdf}
-\caption{UC-23（2/2）门店医生排班概览与调班联动序列图}\label{seq_UC_23_2}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_24.pdf}
-\caption{UC-24 门店组织、员工档案与岗位授权分析类图}\label{class_UC_24}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_24.pdf}
-\caption{UC-24 组织授权、账号停用与会话失效序列图}\label{seq_UC_24}\end{figure}
+\subsection{UC-12 至 UC-17：月度底稿、季度激励、统计与组织治理协作}
+薪酬激励、经营统计与组织授权子系统的 6 项核心用例（\texttt{UC-12} 至 \texttt{UC-17}）涉及强一致性的双人复核、不可变版本修订、季度来源锁定、发放额度守恒及账号即时下线，其完整分析类图与内部协作序列如图 \ref{class_UC_12} 至图 \ref{seq_UC_17} 所示。\par
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_12.pdf}
+\caption{UC-12 月度账证底稿分析实体类图}\label{class_UC_12}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_12.pdf}
+\caption{UC-12 月度账证底稿保存内部序列图}\label{seq_UC_12}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_13.pdf}
+\caption{UC-13 月度复核关闭与季度引用检查分析类图}\label{class_UC_13}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_13.pdf}
+\caption{UC-13（1/2）月度底稿独立复核关闭序列图}\label{seq_UC_13}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_13_reopen.pdf}
+\caption{UC-13（2/2）总部受控重开与季度引用校验序列图}\label{seq_UC_13_reopen}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_14.pdf}
+\caption{UC-14 跨店季度净利润与基金分配分析类图}\label{class_UC_14}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_14.pdf}
+\caption{UC-14 季度激励基金快照生成序列图}\label{seq_UC_14}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_15.pdf}
+\caption{UC-15 季度激励审批与两阶段发放分析类图}\label{class_UC_15}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_15.pdf}
+\caption{UC-15（1/2）季度快照提交、独立批准与本人查询序列图}\label{seq_UC_15}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_15_payments.pdf}
+\caption{UC-15（2/2）个人额度发放占额与实际凭据核实序列图}\label{seq_UC_15_payments}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_16.pdf}
+\caption{UC-16 预约事件、到诊与经营统计分析类图}\label{class_UC_16}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_16_1.pdf}
+\caption{UC-16（1/2）取消改期原因与到诊统计序列图}\label{seq_UC_16_1}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_16_2.pdf}
+\caption{UC-16（2/2）门店医生排班概览与调班联动序列图}\label{seq_UC_16_2}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/class_UC_17.pdf}
+\caption{UC-17 门店组织、员工档案与岗位授权分析类图}\label{class_UC_17}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/seq_UC_17.pdf}
+\caption{UC-17 组织授权、账号停用与会话失效序列图}\label{seq_UC_17}\end{figure}
 
 \section{核心领域服务操作契约与事务并发策略}
 为将上述概念协作精准落到服务端代码，表 \ref{tab:op_contracts} 总结现行后端关键写操作的服务模块、加锁顺序、并发控制策略与核心失败边界，供开发维护与审查复核直接对照。\par
@@ -1255,11 +1291,11 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 }
 
 \section{实体关系模型}
-全部 41 张物理表按业务内聚性划分为七大数据域，由以下 11 幅黑白矢量 ER 图完整刻画表间主键、外键、唯一键与基数约束。\par
+依据关系数据库规范化建模原则\upcite{ref_wangshan}，全部 41 张物理表按业务内聚性划分为七大数据域，由以下 11 幅实体关系与概念联系图（ER-1 至 ER-10 及薪酬概念图）完整刻画表间主键、外键、唯一键与基数约束。\par
 
 \subsection{患者主档、隐私同意、员工账号与资质归档域}
 图 \ref{fig:er_patients} 展示患者域 6 张物理表之间的关联结构；图 \ref{er_6} 与图 \ref{er_9} 展示认证账号、员工档案、门店岗位授权与专业资格归档 5 张表的实体关系。\par
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 {\linespread{1.0}\selectfont
 \resizebox{\textwidth}{!}{
 \begin{tikzpicture}[>=Stealth, font=\sffamily\fontsize{8.5pt}{10.5pt}\selectfont,
@@ -1333,9 +1369,9 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \caption{患者主档、逐项过敏、隐私同意、邀请绑定与头像实体关系图（ER-1）}\label{fig:er_patients}
 \end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/er_6.pdf}
-\caption{系统账号、员工档案与门店岗位授权实体关系图（users / staff / role\_assignments）}\label{er_6}\end{figure}
+\caption{系统账号、员工档案与门店岗位授权实体关系图（ER-2）}\label{er_6}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/er_9.pdf}
-\caption{专业资格目录与牙医资格归档实体关系图（qualifications / dentist\_qualifications）}\label{er_9}\end{figure}
+\caption{专业资格目录与牙医资格归档实体关系图（ER-3）}\label{er_9}\end{figure}
 
 \subsection{门诊目录、跨店排班与排他预约域}
 图 \ref{fig:er_catalog_shifts} 展示门诊、诊疗项目、参考价目、牙椅、牙椅停用与医生跨店班次 9 张表的关系；图 \ref{fig:er_booking} 展示资源排他占用、短时占位、预约主表与仅追加变更事件 4 张表的严格一一对应与改期自引用关系。\par
@@ -1437,7 +1473,7 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \draw[line width=0.65pt] (srv.south) -- ++(0,-0.45) -- (17.2,8.1) |- (dss.east);
 
 \end{tikzpicture}}}
-\caption{门诊、诊疗服务目录、参考价目、牙椅与跨店排班实体关系图（ER-2）}\label{fig:er_catalog_shifts}
+\caption{门诊、诊疗服务目录、参考价目、牙椅与跨店排班实体关系图（ER-4）}\label{fig:er_catalog_shifts}
 \end{figure}
 \begin{figure}[H]\centering
 {\linespread{1.0}\selectfont
@@ -1497,7 +1533,7 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \draw[->, line width=0.65pt] (apt.east |- yy2p8) .. controls (16.3,2.8) and (16.3,1.2) .. node[right, align=center, card] {改期替换\\(0..1)} (apt.east |- yy1p2);
 
 \end{tikzpicture}}}
-\caption{排他资源占用、短时占位、预约主表与变更轨迹实体关系图（ER-3）}\label{fig:er_booking}
+\caption{排他资源占用、短时占位、预约主表与变更轨迹实体关系图（ER-5）}\label{fig:er_booking}
 \end{figure}
 
 \subsection{就诊履约、线下结算、月度运营费用与季度激励域}
@@ -1573,16 +1609,16 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \draw[line width=0.6pt, dashed] (vis.south) -- node[right, card] {按 completed\_at 归月联算} (vis.south |- exp.north);
 
 \end{tikzpicture}}}
-\caption{就诊履约、实际治疗、耗材成本、唯一结算单、线下收款与门诊月费实体关系图（ER-4）}\label{fig:er_visits_expenses}
+\caption{就诊履约、实际治疗、耗材成本、唯一结算单、线下收款与门诊月费实体关系图（ER-6）}\label{fig:er_visits_expenses}
 \end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/compensation_concept.pdf}
 \caption{月度账证、季度激励基金与两阶段发放概念联系图}\label{compensation_concept}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/er_compensation_months.pdf}
-\caption{月度底稿与不可变来源修订实体关系图（incentive\_months / doctor\_financial\_sources）}\label{er_compensation_months}\end{figure}
+\caption{月度底稿与不可变来源修订实体关系图（ER-7）}\label{er_compensation_months}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/er_23.pdf}
-\caption{季度快照、冻结月度来源与医生分门诊业绩实体关系图}\label{er_23}\end{figure}
+\caption{季度快照、冻结月度来源与医生分门诊业绩实体关系图（ER-8）}\label{er_23}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/er_24.pdf}
-\caption{个人激励份额与两阶段凭据发放实体关系图}\label{er_24}\end{figure}
+\caption{个人激励份额与两阶段凭据发放实体关系图（ER-9）}\label{er_24}\end{figure}
 
 \subsection{平台安全会话、幂等回执、审计与演示种子域}
 图 \ref{fig:er_platform} 展示平台支撑域 4 张物理表与系统登录账号的关联关系。\par
@@ -1637,7 +1673,7 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \draw[line width=0.65pt] (usr.south) -- ++(0,-0.45) -| node[right, card, pos=0.75] {0..1 : 0..*} (aud.north);
 
 \end{tikzpicture}}}
-\caption{会话安全、命令幂等回执、操作审计日志与演示种子实体关系图（ER-5）}\label{fig:er_platform}
+\caption{会话安全、命令幂等回执、操作审计日志与演示种子实体关系图（ER-10）}\label{fig:er_platform}
 \end{figure}
 
 \section{数据库级排他约束、触发器与索引设计}
@@ -2615,7 +2651,7 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 }
 
 \section{并发控制、固定锁序与数据访问设计}
-在多终端并发预约、改期与财务月结场景下，单纯依靠默认读已提交隔离级别难以兼顾防死锁与跨表快照一致性。系统数据访问层采用五项工程化模式：
+在多终端并发预约、改期与财务月结场景下，单纯依靠默认读已提交隔离级别难以兼顾防死锁与跨表快照一致性\upcite{ref_kleppmann}。系统数据访问层采用五项工程化模式：
 \begin{enumerate}
 \item \textbf{确定性资源加锁顺序防死锁}：在占位、确认与跨医生/跨牙椅改期事务中，函数 \texttt{lockPeopleAndChair} 始终先锁 \texttt{patients}，再将涉及的新旧医生 UUID 排序后依次 \texttt{FOR UPDATE}，最后将涉及的新旧牙椅 UUID 排序后依次 \texttt{FOR UPDATE}；目录主表（\texttt{clinics}、\texttt{services}、\texttt{doctor\_\allowbreak{}shifts}）统一使用 \texttt{FOR SHARE}，从根本上消除循环等待死锁。
 \item \textbf{预约与就诊共享同一行锁}：取消/改期操作（\texttt{booking.\allowbreak{}ts}）与到诊/治疗/开单/收款操作（\texttt{visits.\allowbreak{}ts}）全部先对同一条 \texttt{appointments} 记录加 \texttt{FOR UPDATE} 排他锁，确保患者线上取消与门店前台到诊签到严格串行化。
@@ -2627,7 +2663,7 @@ a_d^{(0)} = \left\lfloor \frac{F \cdot W_d}{W_{\text{pos}}} \right\rfloor, \qqua
 \chapter{总体架构、接口契约与三端表示层设计}
 
 \section{分层架构与部署拓扑}
-系统采用清晰的前后端分离单体服务架构，由 Vue 3 统一承载对外官网与员工工作台、由原生 TypeScript 承载患者微信小程序，三端经 HTTPS 与 Nginx 网关统一访问同域 \texttt{/api/v1} 接口，由 Fastify 业务服务层集中编排鉴权、事务锁与领域规则，并持久化至单一事务型 PostgreSQL 17 数据库（图 \ref{fig:arch_deployed}）。数据库仅对应用服务端内网开放，三端表示层不直接连接数据库；患者头像以内联二进制受控存储在 \texttt{patient\_\allowbreak{}avatars} 表中，降低运维复杂度并保证开发与演示环境的一致性。\par
+系统采用清晰的前后端分离单体服务架构，由 Vue 3 统一承载对外官网与员工工作台、由原生 TypeScript 承载患者微信小程序，三端经 HTTPS 与 Nginx 网关统一访问同域 \texttt{/api/v1} 接口，由 Fastify 业务服务层\upcite{ref_fastify}集中编排鉴权、事务锁与领域规则，并持久化至单一事务型 PostgreSQL 17 数据库（图 \ref{fig:arch_deployed}）。数据库仅对应用服务端内网开放，三端表示层不直接连接数据库；患者头像以内联二进制受控存储在 \texttt{patient\_\allowbreak{}avatars} 表中，降低运维复杂度并保证开发与演示环境的一致性。\par
 \begin{figure}[H]\centering
 {\linespread{1.0}\selectfont
 \resizebox{\textwidth}{!}{
@@ -2733,7 +2769,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \Cell{\texttt{POST}} & \Cell{{\ttfamily\small\seqsplit{/staff/patients}}} & \Cell{总部/店长/前台} & \Cell{为指定授权门诊新建患者档案、过敏明细、门店归属与隐私同意。}\\[1.5pt]
 \Cell{\texttt{POST}} & \Cell{{\ttfamily\small\seqsplit{/staff/patients/:id/invitations}}} & \Cell{总部/店长/前台} & \Cell{确认 \texttt{identityVerified=\allowbreak{}true} 后签发 10 分钟 24 位一次性关联邀请码。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/booking-policy}}} & \Cell{无} & \Cell{返回占位秒数、取消提前分钟数、转场缓冲、步长及 90 天查询窗口。}\\[1.5pt]
-\Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/treatment-references}}} & \Cell{无} & \Cell{非生产环境返回参考价目区间列表（生产环境固定返回空数组）。}\\[1.5pt]
+\Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/treatment-references}}} & \Cell{无} & \Cell{非生产环境或显式开启 \texttt{ALLOW\_\allowbreak{}TREATMENT\_\allowbreak{}REFERENCES=\allowbreak{}true} 时返回参考价目区间列表；否则返回空数组，小程序端自动降级展示门诊开放服务基准目录。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/clinics}}} & \Cell{可选} & \Cell{查询启用门诊目录；员工传 \texttt{includeInactive=\allowbreak{}true} 可按范围查停用店。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/services}}} & \Cell{可选} & \Cell{按门店过滤查询诊疗服务目录与基准单价。}\\[1.5pt]
 \Cell{\texttt{GET}} & \Cell{{\ttfamily\small\seqsplit{/doctors}}} & \Cell{可选} & \Cell{按门店未来班次及服务筛选医生；非总部调用自动隐藏私人人事字段。}\\[1.5pt]
@@ -2830,9 +2866,31 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \end{longtable}
 }
 
+为直观呈现三端协同设计的实际工程落地效果，图 \ref{fig:ui_portal_home} 至图 \ref{fig:ui_staff_comp} 选取线上已部署系统（\url{https://andrewdental.top/}）的实机运行界面，依次展示对外官网品牌与小程序导流入口、员工登录门户、预约总览调度台、门诊成本分摊与季度利润试算工作台以及总部经营激励审批看板。\par
+\begin{figure}[htbp]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth]{../../screenshots/01_portal_home.png}}}
+\caption{线上对外官网首页主视觉与微信小程序预约导流界面（\texttt{/}）}\label{fig:ui_portal_home}
+\end{figure}
+\begin{figure}[htbp]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth]{../../screenshots/02_staff_login.png}}}
+\caption{员工工作台登录门户与课程演示四角色快捷入口界面（\texttt{/login}）}\label{fig:ui_staff_login}
+\end{figure}
+\begin{figure}[htbp]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth]{../../screenshots/03_staff_appointments.png}}}
+\caption{员工工作台预约总览、日期周历与门店授权范围筛选界面（\texttt{/appointments}）}\label{fig:ui_staff_appt}
+\end{figure}
+\begin{figure}[htbp]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth]{../../screenshots/04_staff_visit_profit.png}}}
+\caption{门诊成本分摊、季度利润实时试算与医生预估奖金明细界面（\texttt{/visit-profit}）}\label{fig:ui_staff_profit}
+\end{figure}
+\begin{figure}[htbp]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth]{../../screenshots/05_staff_compensation.png}}}
+\caption{总部经营概览、月度收入利润趋势与季度激励审批看板界面（\texttt{/compensation}）}\label{fig:ui_staff_comp}
+\end{figure}
+
 \subsection{患者微信小程序（原生 TypeScript，13 个页面）}
-患者端微信小程序（\texttt{miniprogram/\allowbreak{}src/\allowbreak{}app.\allowbreak{}json}）以“首页、门诊、预约、我的”四项底部导航为主骨架，串联全套 13 个页面：公开浏览页涵盖首页（\texttt{pages/\allowbreak{}home/\allowbreak{}index}）、门诊列表（\texttt{pages/\allowbreak{}clinics/\allowbreak{}index}）、医生团队（\texttt{pages/\allowbreak{}doctors/\allowbreak{}index}）、医生详情（\texttt{pages/\allowbreak{}doctor-\allowbreak{}detail/\allowbreak{}index}）、参考价目（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）与口腔科普（\texttt{pages/\allowbreak{}education/\allowbreak{}index}）；登录与账户页涵盖账号登录/注册/邀请码关联页（\texttt{pages/\allowbreak{}login/\allowbreak{}index}）、个人资料与过敏头像页（\texttt{pages/\allowbreak{}profile/\allowbreak{}index}）及隐私政策与撤回同意页（\texttt{pages/\allowbreak{}privacy/\allowbreak{}index}）；核心履约流涵盖选号页（\texttt{pages/\allowbreak{}booking/\allowbreak{}index}）、占位确认页（\texttt{pages/\allowbreak{}confirm/\allowbreak{}index}）、我的预约列表（\texttt{pages/\allowbreak{}appointments/\allowbreak{}index}）与预约详情/改期取消页（\texttt{pages/\allowbreak{}detail/\allowbreak{}index}）。图 \ref{booking_wireframe} 展示核心选号、确认与预约管理页面的交互结构。\par
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/booking_wireframe.pdf}
+患者端微信小程序（\texttt{miniprogram/\allowbreak{}src/\allowbreak{}app.\allowbreak{}json}）以“首页、门诊、预约、我的”四项底部导航为主骨架，串联全套 13 个页面：公开浏览页涵盖首页（\texttt{pages/\allowbreak{}home/\allowbreak{}index}）、门诊列表（\texttt{pages/\allowbreak{}clinics/\allowbreak{}index}）、医生团队（\texttt{pages/\allowbreak{}doctors/\allowbreak{}index}）、医生详情（\texttt{pages/\allowbreak{}doctor-\allowbreak{}detail/\allowbreak{}index}）、参考价目（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）与口腔科普（\texttt{pages/\allowbreak{}education/\allowbreak{}index}）；登录与账户页涵盖账号登录/注册/邀请码关联页（\texttt{pages/\allowbreak{}login/\allowbreak{}index}）、个人资料与过敏头像页（\texttt{pages/\allowbreak{}profile/\allowbreak{}index}）及隐私政策与撤回同意页（\texttt{pages/\allowbreak{}privacy/\allowbreak{}index}）；核心履约流涵盖选号页（\texttt{pages/\allowbreak{}booking/\allowbreak{}index}）、占位确认页（\texttt{pages/\allowbreak{}confirm/\allowbreak{}index}）、我的预约列表（\texttt{pages/\allowbreak{}appointments/\allowbreak{}index}）与预约详情/改期取消页（\texttt{pages/\allowbreak{}detail/\allowbreak{}index}）。其中参考价目页（\texttt{pages/\allowbreak{}prices/\allowbreak{}index}）在未启用未核验参考区间时自动降级加载门诊开放服务基准目录，避免生产环境下出现空白页面；登录页内置课程评审演示患者入口（自主注册仍强制校验 12 位以上密码）。图 \ref{booking_wireframe} 展示核心选号、确认与预约管理页面的交互结构，官网首页与仓库首页均附正式微信小程序太阳码供真机扫码核验。\par
+\begin{figure}[htbp]\centering\includegraphics[width=0.94\textwidth]{figures/booking_wireframe.pdf}
 \caption{患者微信小程序选号、短时占位确认与我的预约交互草图}\label{booking_wireframe}\end{figure}
 
 \chapter{质量约束、交付验收与双向追踪}
@@ -2891,7 +2949,7 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \section{需求—流程—用例—数据表—接口双向追踪矩阵}
 表 \ref{tab:trace_17} 建立全部 17 项核心系统用例从业务过程到物理数据表与服务端接口的端到端追踪链路，确保本文档所有规格均可在仓库代码中直接定位与复核。\par
 {\zihao{5}\linespread{1.25}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.10}
-\begin{longtable}{@{}p{1.387cm}@{\hspace{0.16cm}}p{1.338cm}@{\hspace{0.16cm}}p{3.369cm}@{\hspace{0.16cm}}p{4.509cm}@{\hspace{0.16cm}}p{4.677cm}@{}}
+\begin{longtable}{@{}p{1.35cm}@{\hspace{0.16cm}}p{1.75cm}@{\hspace{0.16cm}}p{3.10cm}@{\hspace{0.16cm}}p{4.45cm}@{\hspace{0.16cm}}p{4.63cm}@{}}
 \caption{17 项核心系统用例端到端双向追踪矩阵}\label{tab:trace_17}\\
 \toprule
 \bfseries \Cell{用例} & \bfseries \Cell{业务过程} & \bfseries \Cell{核心能力与验证点} & \bfseries \Cell{主关联物理表} & \bfseries \Cell{核心后端接口}\\\midrule
@@ -2907,27 +2965,62 @@ Fastify 统一路由包装器（\texttt{app.ts}）在业务处理器执行前依
 \Cell{UC-05} & \Cell{BP02} & \Cell{90 天实时号源计算与资源排除} & \Cell{\texttt{doctor\_\allowbreak{}shifts}、\texttt{chairs}、\texttt{chair\_\allowbreak{}blocks}、\texttt{resource\_\allowbreak{}reservations}} & \Cell{\texttt{GET /\allowbreak{}booking-\allowbreak{}slots}、\texttt{GET /\allowbreak{}booking-\allowbreak{}policy}}\\[1.5pt]
 \Cell{UC-06} & \Cell{BP02} & \Cell{300 秒短时占位与幂等确认预约} & \Cell{\texttt{resource\_\allowbreak{}reservations}、\texttt{booking\_\allowbreak{}holds}、\texttt{appointments}、\texttt{appointment\_\allowbreak{}events}、\texttt{command\_\allowbreak{}receipts}} & \Cell{\texttt{POST /\allowbreak{}booking-\allowbreak{}holds}、\texttt{POST /\allowbreak{}appointments/\allowbreak{}confirm}、\texttt{GET /\allowbreak{}commands/\allowbreak{}:\allowbreak{}key}}\\[1.5pt]
 \Cell{UC-07} & \Cell{BP03} & \Cell{120 分钟内原子改期替换与取消审计} & \Cell{\texttt{appointments}、\texttt{resource\_\allowbreak{}reservations}、\texttt{appointment\_\allowbreak{}events}、\texttt{visits}} & \Cell{\texttt{POST /\allowbreak{}appointments/\allowbreak{}:\allowbreak{}id/\allowbreak{}changes}、\texttt{GET /\allowbreak{}appointments/\allowbreak{}:\allowbreak{}id}}\\[1.5pt]
-\Cell{UC-09} & \Cell{BP04} & \Cell{提前 2 小时签到、改派医生与未到登记} & \Cell{\texttt{visits}、\texttt{appointments}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}} & \Cell{\texttt{GET /\allowbreak{}staff/\allowbreak{}visits(\allowbreak{}:\allowbreak{}id)}、\texttt{GET /\allowbreak{}eligible-\allowbreak{}doctors}、\texttt{PUT /\allowbreak{}attendance}}\\[1.5pt]
-\Cell{UC-12} & \Cell{BP04} & \Cell{实际医生确认治疗明细、耗材与补记} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visit\_\allowbreak{}materials}、\texttt{incentive\_\allowbreak{}months}} & \Cell{\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}treatments}、\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}materials}}\\[1.5pt]
-\Cell{UC-15} & \Cell{BP04} & \Cell{单次就诊唯一结算单生成} & \Cell{\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visits}} & \Cell{\texttt{POST /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}invoice}}\\[1.5pt]
-\Cell{UC-16} & \Cell{BP04} & \Cell{五类线下方式分次收款与防超收幂等} & \Cell{\texttt{visit\_\allowbreak{}payments}、\texttt{visit\_\allowbreak{}invoices}} & \Cell{\texttt{POST /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}payments}}\\[1.5pt]
-\Cell{UC-19} & \Cell{BP05} & \Cell{月度运营费用、分摊试算与月度底稿} & \Cell{\texttt{clinic\_\allowbreak{}monthly\_\allowbreak{}expenses}、\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}financial\_\allowbreak{}sources}} & \Cell{\texttt{GET/\allowbreak{}PUT /\allowbreak{}operating-\allowbreak{}expenses}、\texttt{GET /\allowbreak{}visit-\allowbreak{}profit}、\texttt{POST /\allowbreak{}months/\allowbreak{}from-\allowbreak{}visits}}\\[1.5pt]
-\Cell{UC-20} & \Cell{BP05} & \Cell{双人独立复核关闭与总部受控重开} & \Cell{\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}shifts}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}} & \Cell{\texttt{POST /\allowbreak{}compensation/\allowbreak{}months/\allowbreak{}:\allowbreak{}id/\allowbreak{}close}、\texttt{POST /\allowbreak{}reopen}}\\[1.5pt]
-\Cell{UC-21} & \Cell{BP06} & \Cell{全店季度净利汇总与 10\% 基金分配} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}、\texttt{doctor\_\allowbreak{}quarter\_\allowbreak{}results}、\texttt{incentive\_\allowbreak{}allocations}} & \Cell{\texttt{GET/\allowbreak{}POST /\allowbreak{}compensation/\allowbreak{}quarters}、\texttt{GET /\allowbreak{}quarters/\allowbreak{}:\allowbreak{}id}}\\[1.5pt]
-\Cell{UC-22} & \Cell{BP06} & \Cell{季度审批作废、两阶段发放与医生自查} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}allocations}、\texttt{incentive\_\allowbreak{}payments}} & \Cell{\texttt{POST /\allowbreak{}quarters/\allowbreak{}:\allowbreak{}id/\allowbreak{}(\allowbreak{}submit|\allowbreak{}approve|\allowbreak{}void)}、\texttt{POST /\allowbreak{}payments(\allowbreak{}/\allowbreak{}resolve)}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}me}}\\[1.5pt]
-\Cell{UC-23} & \Cell{BP06} & \Cell{预约原因、到诊及总部跨店经营报表} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}payments}、\texttt{appointments}} & \Cell{\texttt{GET /\allowbreak{}staff/\allowbreak{}visit-\allowbreak{}report}、\texttt{GET /\allowbreak{}staff/\allowbreak{}appointments}、\texttt{GET /\allowbreak{}shifts}}\\[1.5pt]
-\Cell{UC-24} & \Cell{BP06} & \Cell{门店目录、账号改密周期与岗位授权} & \Cell{\texttt{clinics}、\texttt{users}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}、\texttt{sessions}、\texttt{audit\_\allowbreak{}events}} & \Cell{\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}accounts}、\texttt{POST /\allowbreak{}reset-\allowbreak{}password}、\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}profiles}}\\[1.5pt]
+\Cell{UC-08} & \Cell{BP04} & \Cell{提前 2 小时签到、改派医生与未到登记} & \Cell{\texttt{visits}、\texttt{appointments}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}} & \Cell{\texttt{GET /\allowbreak{}staff/\allowbreak{}visits(\allowbreak{}:\allowbreak{}id)}、\texttt{GET /\allowbreak{}eligible-\allowbreak{}doctors}、\texttt{PUT /\allowbreak{}attendance}}\\[1.5pt]
+\Cell{UC-09} & \Cell{BP04} & \Cell{实际医生确认治疗明细、耗材与补记} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visit\_\allowbreak{}materials}、\texttt{incentive\_\allowbreak{}months}} & \Cell{\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}treatments}、\texttt{PUT /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}materials}}\\[1.5pt]
+\Cell{UC-10} & \Cell{BP04} & \Cell{单次就诊唯一结算单生成} & \Cell{\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}treatments}、\texttt{visits}} & \Cell{\texttt{POST /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}invoice}}\\[1.5pt]
+\Cell{UC-11} & \Cell{BP04} & \Cell{五类线下方式分次收款与防超收幂等} & \Cell{\texttt{visit\_\allowbreak{}payments}、\texttt{visit\_\allowbreak{}invoices}} & \Cell{\texttt{POST /\allowbreak{}staff/\allowbreak{}visits/\allowbreak{}:\allowbreak{}id/\allowbreak{}payments}}\\[1.5pt]
+\Cell{UC-12} & \Cell{BP05} & \Cell{月度运营费用、分摊试算与月度底稿} & \Cell{\texttt{clinic\_\allowbreak{}monthly\_\allowbreak{}expenses}、\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}financial\_\allowbreak{}sources}} & \Cell{\texttt{GET/\allowbreak{}PUT /\allowbreak{}operating-\allowbreak{}expenses}、\texttt{GET /\allowbreak{}visit-\allowbreak{}profit}、\texttt{POST /\allowbreak{}months/\allowbreak{}from-\allowbreak{}visits}}\\[1.5pt]
+\Cell{UC-13} & \Cell{BP05} & \Cell{双人独立复核关闭与总部受控重开} & \Cell{\texttt{incentive\_\allowbreak{}months}、\texttt{doctor\_\allowbreak{}shifts}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}} & \Cell{\texttt{POST /\allowbreak{}compensation/\allowbreak{}months/\allowbreak{}:\allowbreak{}id/\allowbreak{}close}、\texttt{POST /reopen}}\\[1.5pt]
+\Cell{UC-14} & \Cell{BP06} & \Cell{全店季度净利汇总与 10\% 基金分配} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}pool\_\allowbreak{}sources}、\texttt{doctor\_\allowbreak{}quarter\_\allowbreak{}results}、\texttt{incentive\_\allowbreak{}allocations}} & \Cell{\texttt{GET/\allowbreak{}POST /\allowbreak{}compensation/\allowbreak{}quarters}、\texttt{GET /quarters/:id}}\\[1.5pt]
+\Cell{UC-15} & \Cell{BP06} & \Cell{季度审批作废、两阶段发放与医生自查} & \Cell{\texttt{incentive\_\allowbreak{}pools}、\texttt{incentive\_\allowbreak{}allocations}、\texttt{incentive\_\allowbreak{}payments}} & \Cell{\texttt{POST /\allowbreak{}quarters/\allowbreak{}:\allowbreak{}id/\allowbreak{}(\allowbreak{}submit|\allowbreak{}approve|\allowbreak{}void)}、\texttt{POST /\allowbreak{}payments(\allowbreak{}/\allowbreak{}resolve)}、\texttt{GET /\allowbreak{}compensation/\allowbreak{}me}}\\[1.5pt]
+\Cell{UC-16} & \Cell{BP06} & \Cell{预约原因、到诊及总部跨店经营报表} & \Cell{\texttt{visits}、\texttt{visit\_\allowbreak{}invoices}、\texttt{visit\_\allowbreak{}payments}、\texttt{appointments}} & \Cell{\texttt{GET /\allowbreak{}staff/\allowbreak{}visit-\allowbreak{}report}、\texttt{GET /\allowbreak{}staff/\allowbreak{}appointments}、\texttt{GET /\allowbreak{}shifts}}\\[1.5pt]
+\Cell{UC-17} & \Cell{BP06} & \Cell{门店目录、账号改密周期与岗位授权} & \Cell{\texttt{clinics}、\texttt{users}、\texttt{staff}、\texttt{role\_\allowbreak{}assignments}、\texttt{sessions}、\texttt{audit\_\allowbreak{}events}} & \Cell{\texttt{GET/\allowbreak{}POST/\allowbreak{}PUT /\allowbreak{}staff/\allowbreak{}accounts}、\texttt{POST /\allowbreak{}reset-\allowbreak{}password}、\texttt{GET/POST/PUT /staff/\allowbreak{}profiles}}\\[1.5pt]
 \end{longtable}
 }
 
-\begin{thebibliography}{9}
-\bibitem{ref1} Chen, Zifeng. Andrew's Dental Chain: Data Modelling [R]. London, ON: Ivey Publishing, 2024（简体中文版《安德鲁牙科连锁店：数据建模》，案例 W44694，第 1–2 页）.
-\bibitem{ref_curve} Curve Dental. Multisite Success: Streamline Your Front Office [EB/OL]. \url{https://www.curvedental.com/multisite/front-office}, 2026-11-13.
-\bibitem{ref_dentally} Dentally Help Centre. How appointment slots are held during online booking with Portal [EB/OL]. \url{https://help.dentally.com/en/articles/11331038-how-appointment-slots-are-held-during-online-booking-with-portal}, 2026-11-13.
-\bibitem{ref_opendental} Open Dental. Payment [EB/OL]. \url{https://www.opendental.com/manual/payment.html}, 2026-11-13.
-\bibitem{ref_pg_range} PostgreSQL Global Development Group. Range Types [EB/OL]. \url{https://www.postgresql.org/docs/current/rangetypes.html}, 2026-10-22.
-\bibitem{ref_pg_ddl} PostgreSQL Global Development Group. Constraints [EB/OL]. \url{https://www.postgresql.org/docs/current/ddl-constraints.html}, 2026-10-22.
-\bibitem{ref_pg_iso} PostgreSQL Global Development Group. Transaction Isolation [EB/OL]. \url{https://www.postgresql.org/docs/current/transaction-iso.html}, 2026-10-22.
+\chapter{总结与展望}
+
+\section{系统建设成果总结}
+围绕安德鲁牙科连锁（ADC）从 15 家门诊向 30 家规模扩张的管理需求，本文基于现行已部署代码基线完成了从组织现状调研、业务建模、需求规约、领域协作、财务核算建模、数据库设计到三端交付验收的全周期系统分析与设计，取得以下四项核心成果：
+\begin{enumerate}
+\item \textbf{三端一体化的真实工程落地}：建成并上线对外品牌官网与 14 条路由员工工作台（Vue 3 + TypeScript + Element Plus）、13 个页面患者微信小程序（原生 TypeScript + Vant Weapp）、86 个严格校验 REST 接口（Fastify + Zod）以及 11 份迁移脚本定义的 PostgreSQL 17 事务数据库（41 张物理表、330 个字段、17 个显式索引与 12 个触发器），实现需求规约、数据库结构与运行代码的一一对应。
+\item \textbf{数据库层兜底的跨店资源防冲突体系}：通过全连锁单一患者主档、三态逐项过敏延迟校验、版本化隐私与未成年人监护人同意、4 条 \texttt{btree\_\allowbreak{}gist} 排他约束、确定性资源加锁顺序、300 秒短时占位及客户端幂等回执，从存储层根除跨店排班转场冲突、多渠道并发双订与断网重提交问题。
+\item \textbf{可审计的诊后履约与季度激励核算闭环}：打通提前 2 小时签到改派、实际接诊医生确认治疗与千分位耗材、单次就诊唯一结算单、五类线下方式分次幂等收款、门店月度运营费用按收入/就诊数精确分摊、双维度 Maker-Checker 月度复核关账、含亏损跨店净贡献汇总与 10\% 季度激励最大余数法分配全链路，全过程整分运算零尾差。
+\item \textbf{合规与生产防呆机制完备}：落实门户隔离、首次临时密码强制改密、调岗停用即时吊销会话、最后有效总部账号保护、医生私人人事字段自动脱敏以及生产环境配置防呆校验，并针对项目参考价目增加受控环境开关与小程序端服务目录降级展示，保障线上评审与生产运行的双重稳健。
+\end{enumerate}
+
+\section{现行系统边界与工程反思}
+对照真实大型连锁口腔医疗机构的生产要求，现行课程交付版本在充分覆盖核心闭环的同时，仍存在四项明确的工程边界与待深化之处：
+\begin{enumerate}
+\item \textbf{微信原生一键授权受限于课程非企业主体资质}：因高校课程项目无法完成医疗机构企业主体认证，现行版本显式禁用 \texttt{/auth/\allowbreak{}wechat}（返回 \texttt{501}）并以“账号密码注册 + 前台 10 分钟一次性随机邀请码绑定既有患者档案”替代，既保证患者主档连续性又兼顾信息安全。
+\item \textbf{诊后财务流水以正向不可变为主、单价偏差依赖人工复核}：现行结算模块实现了防重开单、幂等收款与防超收，但尚未引入未收款结算单作废重开或已收款红字冲正机制；医生确认治疗时允许在整分范围内调整单价，目前主要依赖接诊医生本人确认与前台开单前核对，后续可增加单价偏离目录基准价的阈值预警与店长授权复核。
+\item \textbf{诊疗临床深度聚焦预约与计费主链}：系统优先保证排班、预约、接诊、耗材、结账与绩效核算的事务正确性，尚未展开牙位图（Odontogram）电子病历、多阶段分期治疗计划、候补队列及影像附件归档等深临床子系统。
+\item \textbf{演示环境与真实机构运营的隔离切换}：课程在线预览站点内置合成演示数据与便捷角色提示（自主注册仍严格执行 12 位以上强密码策略），正式投入真实诊所运营前须清空合成种子、关闭演示登录与演示参考开关，并配置独立对象存储与定时异地容灾备份。
+\end{enumerate}
+
+\section{后续演进规划}
+基于当前高内聚的领域服务与顺序迁移数据库架构，后续迭代可按三个阶段平滑演进：
+\begin{enumerate}
+\item \textbf{第一阶段（诊后财务纠偏与临床风控增强）}：补充关账前未收款结算单作废重开、已收款红字冲正凭证以及治疗单价偏离目录基准价超过阈值时的二次复核机制；引入门店耗材库存台账，使 \texttt{visit\_\allowbreak{}materials} 消耗与进销存联动。
+\item \textbf{第二阶段（电子病历与患者服务深化）}：扩展牙位级检查记录、分期正畸/种植治疗计划书、电子知情同意留痕与诊后复诊提醒；在具备合法企业主体资质后接入微信原生授权登录、订阅消息提醒及候补自动补位通知。
+\item \textbf{第三阶段（高可用部署与可观测性升级）}：引入 PostgreSQL 主从流复制、归档时间点恢复（PITR）、结构化指标监控与慢查询告警，并完善覆盖预约并发竞态与季度激励边界条件的持续集成自动化回归测试，为 30 家及以上规模门店的长期稳定运行提供保障。
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{ref1} Chen Z. Andrew's Dental Chain: Data Modelling [R]. London, ON: Ivey Publishing, 2024（案例编号 W44694，第 1–2 页）.
+\bibitem{ref_satzinger} Satzinger J W, Jackson R B, Burd S D. Systems Analysis and Design in a Changing World [M]. 7th ed. Boston: Cengage Learning, 2016.
+\bibitem{ref_gbt8567} 全国信息技术标准化技术委员会. 计算机软件文档编制规范: GB/T 8567—2006 [S]. 北京: 中国标准出版社, 2006.
+\bibitem{ref_curve} Curve Dental. Multisite Success: Streamline Your Front Office [EB/OL]. [2026-11-13]. \url{https://www.curvedental.com/multisite/front-office}.
+\bibitem{ref_dentally} Dentally Help Centre. How appointment slots are held during online booking with Portal [EB/OL]. [2026-11-13]. \url{https://help.dentally.com/en/articles/11331038-how-appointment-slots-are-held-during-online-booking-with-portal}.
+\bibitem{ref_opendental} Open Dental. Payment [EB/OL]. [2026-11-13]. \url{https://www.opendental.com/manual/payment.html}.
+\bibitem{ref_pg_range} PostgreSQL Global Development Group. Range Types [EB/OL]. [2026-10-22]. \url{https://www.postgresql.org/docs/current/rangetypes.html}.
+\bibitem{ref_pg_ddl} PostgreSQL Global Development Group. Constraints [EB/OL]. [2026-10-22]. \url{https://www.postgresql.org/docs/current/ddl-constraints.html}.
+\bibitem{ref_pg_iso} PostgreSQL Global Development Group. Transaction Isolation [EB/OL]. [2026-10-22]. \url{https://www.postgresql.org/docs/current/transaction-iso.html}.
+\bibitem{ref_gbt35273} 全国信息安全标准化技术委员会. 信息安全技术 个人信息安全规范: GB/T 35273—2020 [S]. 北京: 中国标准出版社, 2020.
+\bibitem{ref_uml} Object Management Group. OMG Unified Modeling Language (OMG UML), Version 2.5.1 [S/OL]. (2017-12-05)[2026-11-10]. \url{https://www.omg.org/spec/UML/2.5.1/}.
+\bibitem{ref_wangshan} 王珊, 萨师煊. 数据库系统概论 [M]. 第 5 版. 北京: 高等教育出版社, 2014.
+\bibitem{ref_kleppmann} Kleppmann M. Designing Data-Intensive Applications [M]. Sebastopol: O'Reilly Media, 2017.
+\bibitem{ref_fastify} Fastify Team. Fastify Reference Documentation [EB/OL]. [2026-11-15]. \url{https://fastify.dev/docs/latest/Reference/}.
 \end{thebibliography}
 \label{csu:last-body-page}
 \end{document}
